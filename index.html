@@ -2820,5 +2820,227 @@
             switchModule('excl');
         });
     </script>
+    <!-- ===== TRA TỪ KHI BÔI ĐEN (PHẦN ĐỌC HIỂU) ===== -->
+    <style>
+        #dict-pop { position:absolute; z-index:60; width:320px; max-height:60vh; overflow-y:auto; background:#fff; color:#0f172a; border:1px solid #c7d2fe; border-radius:14px; box-shadow:0 12px 32px rgba(15,23,42,.18); padding:14px; font-size:14px; line-height:1.5; }
+        #dict-pop[hidden] { display:none; }
+        #dict-pop .d-head { display:flex; gap:8px; align-items:center; }
+        #dict-pop .d-word { font-size:18px; font-weight:800; flex:1; overflow-wrap:anywhere; }
+        #dict-pop button { min-width:34px; height:34px; border-radius:9px; background:#eef2ff; color:#3730a3; font-weight:700; }
+        #dict-pop .d-ipa { color:#4f46e5; font-size:16px; }
+        #dict-pop .d-pos { display:inline-block; background:#e0f2fe; color:#075985; border-radius:6px; padding:0 8px; font-size:12px; font-weight:700; margin-top:8px; }
+        #dict-pop .d-note { color:#64748b; font-size:12px; margin-top:8px; }
+        @media (max-width:640px) {
+            #dict-pop { position:fixed; left:8px !important; right:8px; top:auto !important; bottom:8px; width:auto; max-height:45vh; }
+        }
+    </style>
+    <div id="dict-pop" hidden role="dialog" aria-label="Tra từ">
+        <div class="d-head">
+            <span class="d-word"></span>
+            <button type="button" class="d-speak" aria-label="Nghe phát âm">🔊</button>
+            <button type="button" class="d-close" aria-label="Đóng">✕</button>
+        </div>
+        <div class="d-ipa"></div>
+        <div class="d-body"></div>
+        <div class="d-context"></div>
+    </div>
+    <script>
+    (() => {
+        const pop = document.getElementById('dict-pop');
+        const $ = s => pop.querySelector(s);
+        const POS = { noun: 'Danh từ', verb: 'Động từ', adjective: 'Tính từ', adverb: 'Trạng từ', pronoun: 'Đại từ', preposition: 'Giới từ', conjunction: 'Liên từ', interjection: 'Thán từ', article: 'Mạo từ', determiner: 'Từ hạn định', numeral: 'Số từ', exclamation: 'Thán từ', 'auxiliary verb': 'Trợ động từ', abbreviation: 'Viết tắt', phrase: 'Cụm từ' };
+        const posName = p => POS[String(p).toLowerCase()] || p;
+        const cache = new Map();
+        let current = '', ticket = 0, timer = null, pointerDown = false, audioUrl = '';
+
+        function add(parent, cls, text) {
+            const el = document.createElement('div');
+            el.className = cls;
+            el.textContent = text;
+            parent.appendChild(el);
+            return el;
+        }
+
+        async function getJson(url) {
+            const ctl = new AbortController();
+            const t = setTimeout(() => ctl.abort(), 8000);
+            try {
+                const res = await fetch(url, { signal: ctl.signal });
+                return res.ok ? await res.json() : null;
+            } catch (_) {
+                return null;
+            } finally {
+                clearTimeout(t);
+            }
+        }
+
+        // Thử thêm dạng gốc: brushes -> brush, studies -> study, going -> go
+        function baseForms(w) {
+            const list = [w];
+            if (/ies$/.test(w)) list.push(w.slice(0, -3) + 'y');
+            if (/es$/.test(w)) list.push(w.slice(0, -2));
+            if (/s$/.test(w)) list.push(w.slice(0, -1));
+            if (/ied$/.test(w)) list.push(w.slice(0, -3) + 'y');
+            if (/(ed|ing)$/.test(w)) {
+                const stem = w.replace(/(ed|ing)$/, '');
+                list.push(stem, stem + 'e', stem.replace(/(.)\1$/, '$1'));
+            }
+            return [...new Set(list)].filter(x => x.length > 1);
+        }
+
+        async function lookupEnglish(word) {
+            for (const form of baseForms(word)) {
+                const data = await getJson('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(form));
+                if (!Array.isArray(data)) continue;
+                const phonetics = data.flatMap(e => e.phonetics || []);
+                return {
+                    base: form,
+                    ipa: phonetics.find(p => p.text)?.text || data[0].phonetic || '',
+                    audio: phonetics.find(p => p.audio)?.audio || '',
+                    pos: [...new Set(data.flatMap(e => (e.meanings || []).map(m => m.partOfSpeech)))]
+                };
+            }
+            return null;
+        }
+
+        async function lookupFree(text) {
+            const isWord = !text.includes(' ');
+            const [tr, en] = await Promise.all([
+                getJson('https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=vi&dt=t&dt=bd&q=' + encodeURIComponent(text)),
+                isWord ? lookupEnglish(text) : Promise.all(text.split(' ').map(lookupEnglish))
+            ]);
+            const main = tr?.[0]?.map(x => x[0]).join('') || '';
+            const groups = (tr?.[1] || []).map(g => ({ pos: g[0], meaning: g[1].slice(0, 4).join(', ') }));
+            let ipa = '', audio = '', pos = [];
+            if (isWord && en) {
+                ({ ipa, audio, pos } = en);
+                if (en.base !== text && ipa) ipa += ` (từ gốc: ${en.base})`;
+            } else if (!isWord && en.every(x => x?.ipa)) {
+                ipa = '/' + en.map(x => x.ipa.replace(/^\/|\/$/g, '')).join(' ') + '/';
+            }
+            const meanings = groups.length ? groups
+                : [{ pos: isWord ? pos.join(', ') : 'phrase', meaning: main }];
+            return { ipa, audio, main, meanings, ok: !!main };
+        }
+
+        // Nếu đã có Gemini API Key: giải nghĩa chính xác theo ngữ cảnh của câu
+        async function lookupAi(text, sentence) {
+            const S = { type: 'STRING' };
+            return callGeminiJson(
+                'Bạn là từ điển Anh - Việt cho học sinh lớp 5, 6. Trả về JSON: ipa (phiên âm IPA Anh-Mỹ, đặt giữa hai dấu /), pos (loại từ, viết bằng tiếng Việt), meaning (nghĩa tiếng Việt ngắn gọn đúng với ngữ cảnh).',
+                `Từ/cụm từ: "${text}"\nNgữ cảnh: "${sentence}"`,
+                { type: 'OBJECT', properties: { ipa: S, pos: S, meaning: S }, required: ['ipa', 'pos', 'meaning'] }
+            );
+        }
+
+        function speak() {
+            const useVoice = () => {
+                if (!window.speechSynthesis) return;
+                speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance(current);
+                u.lang = 'en-US';
+                u.rate = 0.85;
+                speechSynthesis.speak(u);
+            };
+            if (audioUrl) new Audio(audioUrl).play().catch(useVoice);
+            else useVoice();
+        }
+
+        function hide() {
+            clearTimeout(timer);
+            pop.hidden = true;
+            current = '';
+            ticket++;
+        }
+
+        async function show(text, sentence, rect) {
+            const my = ++ticket;
+            current = text;
+            audioUrl = '';
+            $('.d-word').textContent = text;
+            $('.d-ipa').textContent = '';
+            $('.d-context').textContent = '';
+            $('.d-body').textContent = 'Đang tra từ…';
+            pop.hidden = false;
+            pop.style.left = Math.max(8, Math.min(rect.left, document.documentElement.clientWidth - 328)) + window.scrollX + 'px';
+            pop.style.top = rect.bottom + window.scrollY + 8 + 'px';
+
+            const key = text.toLowerCase();
+            let data = cache.get(key);
+            if (!data) {
+                data = await lookupFree(key);
+                if (data.ok) cache.set(key, data);
+            }
+            if (my !== ticket) return;
+
+            audioUrl = data.audio;
+            $('.d-ipa').textContent = data.ipa;
+            const body = $('.d-body');
+            body.textContent = '';
+            if (data.ok) {
+                add(body, '', 'Nghĩa: ' + data.main).style.fontWeight = '700';
+                data.meanings.forEach(m => {
+                    if (m.pos) add(body, 'd-pos', posName(m.pos));
+                    add(body, '', m.meaning);
+                });
+            } else {
+                add(body, 'd-note', 'Không tra được từ điển trực tuyến. Hãy kiểm tra mạng rồi bôi đen lại.');
+            }
+
+            if (typeof getEffectiveApiKey !== 'function' || !getEffectiveApiKey()) return;
+            const box = $('.d-context');
+            add(box, 'd-note', 'AI đang giải nghĩa theo ngữ cảnh…');
+            try {
+                const ai = await lookupAi(text, sentence);
+                if (my !== ticket) return;
+                box.textContent = '';
+                add(box, 'd-note', 'Trong bài này (AI):');
+                add(box, 'd-pos', ai.pos);
+                add(box, '', ai.meaning).style.fontWeight = '700';
+                if (ai.ipa) $('.d-ipa').textContent = ai.ipa;
+            } catch (_) {
+                if (my === ticket) box.textContent = '';
+            }
+        }
+
+        function checkSelection() {
+            const sel = window.getSelection();
+            if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+            const areas = ['read-ws-passage', 'read-ws-questions'].map(id => document.getElementById(id));
+            const area = areas.find(a => a.contains(sel.anchorNode) && a.contains(sel.focusNode));
+            if (!area) return;
+            const text = sel.toString().replace(/\s+/g, ' ').trim()
+                .replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, '').replace(/’/g, "'");
+            // Chỉ tra từ hoặc cụm tối đa 5 từ tiếng Anh
+            if (!/^[A-Za-z][A-Za-z' -]*$/.test(text) || text.split(' ').length > 5 || text === current) return;
+            const node = sel.anchorNode.parentElement;
+            const full = node.textContent;
+            const sentence = (full.match(/[^.!?]+[.!?]*/g) || [full])
+                .find(s => s.toLowerCase().includes(text.toLowerCase())) || full;
+            show(text, sentence.trim(), sel.getRangeAt(0).getBoundingClientRect());
+        }
+
+        function schedule(ms) {
+            clearTimeout(timer);
+            timer = setTimeout(checkSelection, ms);
+        }
+
+        document.addEventListener('pointerdown', e => {
+            if (pop.contains(e.target)) return;
+            pointerDown = true;
+            hide();
+        });
+        document.addEventListener('pointerup', e => {
+            pointerDown = false;
+            if (!pop.contains(e.target)) schedule(150);
+        });
+        document.addEventListener('pointercancel', () => { pointerDown = false; schedule(600); });
+        // Hỗ trợ kéo thanh chọn chữ trên điện thoại
+        document.addEventListener('selectionchange', () => { if (!pointerDown) schedule(600); });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
+        $('.d-close').addEventListener('click', () => { window.getSelection().removeAllRanges(); hide(); });
+        $('.d-speak').addEventListener('click', speak);
+    })();
+    </script>
 </body>
 </html>
