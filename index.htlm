@@ -1,0 +1,2514 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luyện Tập Câu Cảm Thán Tiếng Anh - 100 Câu Hỏi Thông Minh</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            200: '#c7d2fe',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Header & Progress Dashboard -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <!-- Logo & Title -->
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center text-xl font-bold shadow-md shadow-indigo-200">
+                        <i class="fa-solid fa-bolt"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">Exclamation Master</h1>
+                        <p class="text-xs sm:text-sm text-slate-500">Chinh phục Câu Cảm Thán Tiếng Anh (<span id="header-total-q">100</span> câu)</p>
+                    </div>
+                </div>
+
+                <!-- Overall Progress Stats -->
+                <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                    <div class="bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl flex items-center gap-2">
+                        <i class="fa-solid fa-circle-check text-emerald-600"></i>
+                        <div class="text-xs">
+                            <span class="text-slate-500 block">Đã thuộc</span>
+                            <span class="font-bold text-emerald-700 text-sm"><span id="stat-mastered">0</span>/<span id="stat-total-bank">100</span></span>
+                        </div>
+                    </div>
+
+                    <button onclick="openWrongListModal()" class="bg-rose-50 hover:bg-rose-100 transition border border-rose-200 px-3 py-1.5 rounded-xl flex items-center gap-2 cursor-pointer" title="Xem danh sách câu đang cần ôn lại">
+                        <i class="fa-solid fa-rotate-left text-rose-600"></i>
+                        <div class="text-xs text-left">
+                            <span class="text-slate-500 block">Cần ôn lại</span>
+                            <span class="font-bold text-rose-700 text-sm"><span id="stat-wrong">0</span> câu</span>
+                        </div>
+                    </button>
+
+                    <button onclick="openResetModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-600 transition p-2.5 rounded-xl text-xs font-medium flex items-center gap-1.5" title="Đặt lại tiến độ học tập">
+                        <i class="fa-solid fa-trash-can"></i>
+                        <span class="hidden sm:inline">Reset</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <nav class="flex gap-2 mt-4 pt-3 border-t border-slate-100 overflow-x-auto pb-1">
+                <button id="tab-btn-theory" onclick="switchMainTab('theory')" class="tab-btn flex-1 sm:flex-none px-4 py-2.5 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition whitespace-nowrap bg-indigo-600 text-white shadow-sm">
+                    <i class="fa-solid fa-book-open"></i>
+                    <span>1. Lý thuyết tổng hợp</span>
+                </button>
+                <button id="tab-btn-topic" onclick="switchMainTab('topic')" class="tab-btn flex-1 sm:flex-none px-4 py-2.5 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition whitespace-nowrap bg-slate-100 text-slate-600 hover:bg-slate-200">
+                    <i class="fa-solid fa-layer-group"></i>
+                    <span>2. Luyện theo từng dạng</span>
+                </button>
+                <button id="tab-btn-mixed" onclick="switchMainTab('mixed')" class="tab-btn flex-1 sm:flex-none px-4 py-2.5 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition whitespace-nowrap bg-slate-100 text-slate-600 hover:bg-slate-200">
+                    <i class="fa-solid fa-shuffle"></i>
+                    <span>3. Luyện tổng hợp (10 câu)</span>
+                </button>
+                <button id="tab-btn-ai" onclick="switchMainTab('ai')" class="tab-btn flex-1 sm:flex-none px-4 py-2.5 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition whitespace-nowrap bg-slate-100 text-slate-600 hover:bg-slate-200">
+                    <i class="fa-solid fa-wand-magic-sparkles text-violet-500"></i>
+                    <span>4. 🤖 AI Tạo Bài Tập</span>
+                    <span id="ai-bank-badge" class="hidden text-[11px] font-bold bg-violet-100 text-violet-700 px-2 py-0.5 rounded-full">+0</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+        <!-- ==================== TAB 1: LÝ THUYẾT ==================== -->
+        <section id="view-theory" class="fade-in space-y-6">
+            <!-- Intro Banner -->
+            <div class="bg-gradient-to-r from-indigo-600 to-violet-600 rounded-2xl p-6 sm:p-8 text-white shadow-lg">
+                <div class="max-w-3xl">
+                    <span class="inline-block bg-white/20 backdrop-blur-sm text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-3">Kiến thức nền tảng</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold mb-3">Câu cảm thán trong tiếng Anh là gì?</h2>
+                    <p class="text-indigo-100 text-sm sm:text-base leading-relaxed">
+                        <strong>Câu cảm thán (Exclamation sentence)</strong> là dạng câu được dùng rất nhiều trong giao tiếp để biểu thị cảm xúc, thái độ trực tiếp của người nói trước sự vật, sự việc (hạnh phúc, khen ngợi, chê bai, ngạc nhiên, buồn bã...). Cuối câu cảm thán thường có dấu chấm than (<strong>!</strong>).
+                    </p>
+                </div>
+            </div>
+
+            <!-- Section 1: WHAT -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 font-extrabold flex items-center justify-center">1</span>
+                    <div>
+                        <h3 class="text-lg sm:text-xl font-bold text-slate-900">Câu cảm thán với “WHAT” (Nhấn mạnh vào Danh từ)</h3>
+                        <p class="text-xs sm:text-sm text-slate-500">Cần đặc biệt chú ý danh từ là số ít, số nhiều hay không đếm được để dùng mạo từ <strong>a/an</strong> chính xác.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- 1.1 -->
+                    <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-4">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold uppercase text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">1.1 Danh từ đếm được số ít</span>
+                        </div>
+                        <div class="bg-white border border-indigo-100 rounded-lg p-3 font-mono text-sm font-bold text-indigo-800 mb-3">
+                            What + a/an + adj + N (đếm được số ít)!
+                        </div>
+                        <p class="text-xs text-slate-600 mb-2">Bắt buộc có <strong>a/an</strong> (dùng <em>an</em> trước âm nguyên âm u, e, o, a, i).</p>
+                        <ul class="space-y-1.5 text-sm">
+                            <li class="flex items-start gap-2"><i class="fa-solid fa-check text-emerald-500 mt-1 text-xs"></i><span><strong>What a beautiful girl!</strong> (Quả là một cô gái đẹp!)</span></li>
+                            <li class="flex items-start gap-2"><i class="fa-solid fa-check text-emerald-500 mt-1 text-xs"></i><span><strong>What an interesting novel!</strong> (Quyển tiểu thuyết hay quá!)</span></li>
+                            <li class="flex items-start gap-2"><i class="fa-solid fa-check text-emerald-500 mt-1 text-xs"></i><span><strong>What a lazy student!</strong> (Cậu học trò lười quá!)</span></li>
+                        </ul>
+                    </div>
+
+                    <!-- 1.2 -->
+                    <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-4">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold uppercase text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">1.2 Danh từ đếm được số nhiều</span>
+                        </div>
+                        <div class="bg-white border border-indigo-100 rounded-lg p-3 font-mono text-sm font-bold text-indigo-800 mb-3">
+                            What + adj + N (số nhiều) + (S + be)!
+                        </div>
+                        <p class="text-xs text-slate-600 mb-2"><strong>KHÔNG</strong> dùng mạo từ a/an. Nếu có động từ <em>be</em> phía sau thì phải có chủ ngữ đi kèm.</p>
+                        <ul class="space-y-1.5 text-sm">
+                            <li class="flex items-start gap-2"><i class="fa-solid fa-check text-emerald-500 mt-1 text-xs"></i><span><strong>What beautiful flowers (they are)!</strong> (Những bông hoa này đẹp quá!)</span></li>
+                            <li class="flex items-start gap-2"><i class="fa-solid fa-check text-emerald-500 mt-1 text-xs"></i><span><strong>What small apartments!</strong> (Những căn hộ này nhỏ quá!)</span></li>
+                            <li class="flex items-start gap-2"><i class="fa-solid fa-check text-emerald-500 mt-1 text-xs"></i><span><strong>What tight shoes (they are)!</strong> (Đôi giày chật quá!)</span></li>
+                        </ul>
+                    </div>
+
+                    <!-- 1.3 -->
+                    <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-4">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold uppercase text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">1.3 Danh từ không đếm được</span>
+                        </div>
+                        <div class="bg-white border border-indigo-100 rounded-lg p-3 font-mono text-sm font-bold text-indigo-800 mb-3">
+                            What + adj + N (không đếm được)!
+                        </div>
+                        <p class="text-xs text-slate-600 mb-2"><strong>KHÔNG</strong> dùng mạo từ a/an trước danh từ không đếm được (weather, food, grammar, music, news...).</p>
+                        <ul class="space-y-1.5 text-sm">
+                            <li class="flex items-start gap-2"><i class="fa-solid fa-check text-emerald-500 mt-1 text-xs"></i><span><strong>What difficult grammar!</strong> (Ngữ pháp khó quá!)</span></li>
+                            <li class="flex items-start gap-2"><i class="fa-solid fa-check text-emerald-500 mt-1 text-xs"></i><span><strong>What tasty food!</strong> (Đồ ăn này ngon quá!)</span></li>
+                            <li class="flex items-start gap-2"><i class="fa-solid fa-check text-emerald-500 mt-1 text-xs"></i><span><strong>What beautiful weather!</strong> (Thời tiết đẹp quá!)</span></li>
+                        </ul>
+                    </div>
+
+                    <!-- 1.4 -->
+                    <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-4">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold uppercase text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">1.4 Cấu trúc mở rộng có S + V</span>
+                        </div>
+                        <div class="bg-white border border-indigo-100 rounded-lg p-3 font-mono text-sm font-bold text-indigo-800 mb-3">
+                            What + (a/an) + adj + N + S + V!
+                        </div>
+                        <p class="text-xs text-slate-600 mb-2">Dùng để kể về một điều cụ thể hoặc làm rõ ngữ cảnh cho câu cảm thán.</p>
+                        <ul class="space-y-1.5 text-sm">
+                            <li class="flex items-start gap-2"><i class="fa-solid fa-check text-emerald-500 mt-1 text-xs"></i><span><strong>What smart students we met!</strong> (Chúng tôi đã gặp những học sinh thật thông minh!)</span></li>
+                            <li class="flex items-start gap-2"><i class="fa-solid fa-check text-emerald-500 mt-1 text-xs"></i><span><strong>What a delicious meal we have tasted!</strong> (Chúng tôi vừa thưởng thức một bữa ăn thật ngon!)</span></li>
+                            <li class="flex items-start gap-2"><i class="fa-solid fa-check text-emerald-500 mt-1 text-xs"></i><span><strong>What a good picture they saw!</strong> (Họ đã xem một bức tranh thật tuyệt!)</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 2, 3, 4 Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Section 2: HOW -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col">
+                    <div class="flex items-center gap-3 mb-3">
+                        <span class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 font-extrabold flex items-center justify-center">2</span>
+                        <h3 class="text-lg font-bold text-slate-900">Câu cảm thán với “HOW”</h3>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-3">Nhấn mạnh trực tiếp vào <strong>Tính từ</strong> hoặc <strong>Trạng từ</strong> (thường biểu đạt cảm xúc mạnh hơn What).</p>
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 font-mono text-sm font-bold text-amber-900 mb-4">
+                        How + adj / adv + S + V / be!
+                    </div>
+                    <ul class="space-y-2 text-sm flex-grow">
+                        <li class="bg-slate-50 p-2.5 rounded-lg">
+                            <p class="font-semibold text-slate-800">How impressive the car is!</p>
+                            <p class="text-xs text-slate-500">Chiếc xe này ấn tượng quá! (Dùng adj vì động từ là <em>is</em>)</p>
+                        </li>
+                        <li class="bg-slate-50 p-2.5 rounded-lg">
+                            <p class="font-semibold text-slate-800">How fun it is!</p>
+                            <p class="text-xs text-slate-500">Nó thật là vui / buồn cười!</p>
+                        </li>
+                        <li class="bg-slate-50 p-2.5 rounded-lg">
+                            <p class="font-semibold text-slate-800">How well she sings!</p>
+                            <p class="text-xs text-slate-500">Cô ấy hát hay quá! (Dùng adv <em>well</em> bổ nghĩa cho động từ thường <em>sings</em>)</p>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Section 3: SO & SUCH -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col">
+                    <div class="flex items-center gap-3 mb-3">
+                        <span class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 font-extrabold flex items-center justify-center">3</span>
+                        <h3 class="text-lg font-bold text-slate-900">Cấu trúc “SO” và “SUCH”</h3>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-3">Thường đứng ở giữa câu sau chủ ngữ và động từ để nhấn mạnh mức độ.</p>
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 font-mono text-xs sm:text-sm font-bold text-emerald-900 mb-4 space-y-1">
+                        <div>• S + V + so + adj / adv!</div>
+                        <div>• S + V + such (+ a/an) + adj + N!</div>
+                    </div>
+                    <ul class="space-y-2 text-sm flex-grow">
+                        <li class="bg-slate-50 p-2.5 rounded-lg">
+                            <p class="font-semibold text-slate-800">You are <span class="text-emerald-600 underline">so</span> tall!</p>
+                            <p class="text-xs text-slate-500">Bạn cao quá! (Sau <em>so</em> chỉ có tính từ <em>tall</em>)</p>
+                        </li>
+                        <li class="bg-slate-50 p-2.5 rounded-lg">
+                            <p class="font-semibold text-slate-800">It was <span class="text-emerald-600 underline">such a</span> boring film!</p>
+                            <p class="text-xs text-slate-500">Bộ phim buồn tẻ quá! (Sau <em>such</em> có cụm danh từ <em>a boring film</em>)</p>
+                        </li>
+                        <li class="bg-slate-50 p-2.5 rounded-lg">
+                            <p class="font-semibold text-slate-800">They are <span class="text-emerald-600 underline">such</span> kind people!</p>
+                            <p class="text-xs text-slate-500">Họ thật là những người tốt bụng! (Danh từ số nhiều nên không dùng a/an)</p>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Section 4: NEGATIVE EXCLAMATION -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col">
+                    <div class="flex items-center gap-3 mb-3">
+                        <span class="w-9 h-9 rounded-xl bg-rose-100 text-rose-700 font-extrabold flex items-center justify-center">4</span>
+                        <h3 class="text-lg font-bold text-slate-900">Câu cảm thán Phủ định</h3>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-3">Hình thức là câu hỏi phủ định nhưng <strong>mang ý nghĩa khẳng định</strong> đầy ngạc nhiên/cảm thán.</p>
+                    <div class="bg-rose-50 border border-rose-200 rounded-xl p-3 font-mono text-sm font-bold text-rose-900 mb-4">
+                        To be (phủ định) + S + Adj!
+                    </div>
+                    <ul class="space-y-2 text-sm flex-grow">
+                        <li class="bg-slate-50 p-2.5 rounded-lg">
+                            <p class="font-semibold text-slate-800">Isn’t this exam difficult!</p>
+                            <p class="text-xs text-slate-500">Bài kiểm tra này khó làm sao! (Chủ ngữ số ít <em>this exam</em> → <em>Isn't</em>)</p>
+                        </li>
+                        <li class="bg-slate-50 p-2.5 rounded-lg">
+                            <p class="font-semibold text-slate-800">Aren’t these cats cute!</p>
+                            <p class="text-xs text-slate-500">Những chú mèo con này mới dễ thương làm sao! (Chủ ngữ số nhiều <em>these cats</em> → <em>Aren't</em>)</p>
+                        </li>
+                        <li class="bg-slate-50 p-2.5 rounded-lg">
+                            <p class="font-semibold text-slate-800">Wasn't the concert amazing!</p>
+                            <p class="text-xs text-slate-500">Buổi hòa nhạc thật tuyệt vời làm sao!</p>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Section 5: COMMUNICATIVE PHRASES -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="w-9 h-9 rounded-xl bg-sky-100 text-sky-700 font-extrabold flex items-center justify-center">5</span>
+                    <div>
+                        <h3 class="text-lg sm:text-xl font-bold text-slate-900">Các mẫu câu cảm thán giao tiếp thông dụng</h3>
+                        <p class="text-xs sm:text-sm text-slate-500">Các cụm từ ngắn gọn, tự nhiên dùng để động viên hoặc bày tỏ niềm vui, sự hài lòng.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- 5.1 Encouragement -->
+                    <div class="border border-sky-100 bg-sky-50/40 rounded-xl p-4">
+                        <h4 class="font-bold text-sky-800 mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-fire text-orange-500"></i>
+                            <span>5.1 Khi muốn động viên, trấn an ai đó</span>
+                        </h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
+                            <div class="bg-white p-2.5 rounded-lg border border-slate-100">
+                                <span class="font-bold text-slate-800 block">Cheer up!</span>
+                                <span class="text-xs text-slate-500">Vui lên đi nào!</span>
+                            </div>
+                            <div class="bg-white p-2.5 rounded-lg border border-slate-100">
+                                <span class="font-bold text-slate-800 block">Go for it!</span>
+                                <span class="text-xs text-slate-500">Cố lên / Triển đi!</span>
+                            </div>
+                            <div class="bg-white p-2.5 rounded-lg border border-slate-100">
+                                <span class="font-bold text-slate-800 block">Calm down!</span>
+                                <span class="text-xs text-slate-500">Bình tĩnh nào!</span>
+                            </div>
+                            <div class="bg-white p-2.5 rounded-lg border border-slate-100">
+                                <span class="font-bold text-slate-800 block">Good job! / Well done!</span>
+                                <span class="text-xs text-slate-500">Làm tốt lắm!</span>
+                            </div>
+                            <div class="bg-white p-2.5 rounded-lg border border-slate-100">
+                                <span class="font-bold text-slate-800 block">It's over!</span>
+                                <span class="text-xs text-slate-500">Mọi chuyện qua rồi!</span>
+                            </div>
+                            <div class="bg-white p-2.5 rounded-lg border border-slate-100">
+                                <span class="font-bold text-slate-800 block">It's risky!</span>
+                                <span class="text-xs text-slate-500">Quá nhiều rủi ro đấy!</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 5.2 Happiness / Satisfaction -->
+                    <div class="border border-purple-100 bg-purple-50/40 rounded-xl p-4">
+                        <h4 class="font-bold text-purple-800 mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-face-laugh-beam text-purple-600"></i>
+                            <span>5.2 Khi thể hiện hạnh phúc, vui mừng, hài lòng</span>
+                        </h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
+                            <div class="bg-white p-2.5 rounded-lg border border-slate-100">
+                                <span class="font-bold text-slate-800 block">How lucky!</span>
+                                <span class="text-xs text-slate-500">Thật là may mắn quá!</span>
+                            </div>
+                            <div class="bg-white p-2.5 rounded-lg border border-slate-100">
+                                <span class="font-bold text-slate-800 block">I did it!</span>
+                                <span class="text-xs text-slate-500">Mình làm được rồi!</span>
+                            </div>
+                            <div class="bg-white p-2.5 rounded-lg border border-slate-100">
+                                <span class="font-bold text-slate-800 block">That is amazing!</span>
+                                <span class="text-xs text-slate-500">Thật là bất ngờ / tuyệt vời!</span>
+                            </div>
+                            <div class="bg-white p-2.5 rounded-lg border border-slate-100">
+                                <span class="font-bold text-slate-800 block">That is great!</span>
+                                <span class="text-xs text-slate-500">Thật là tuyệt!</span>
+                            </div>
+                            <div class="bg-white p-2.5 rounded-lg border border-slate-100">
+                                <span class="font-bold text-slate-800 block">That is really awesome!</span>
+                                <span class="text-xs text-slate-500">Quá đỉnh / Quá tuyệt vời!</span>
+                            </div>
+                            <div class="bg-white p-2.5 rounded-lg border border-slate-100">
+                                <span class="font-bold text-slate-800 block">Nothing could make me happier!</span>
+                                <span class="text-xs text-slate-500">Không gì khiến tôi hạnh phúc hơn!</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CTA to start practice -->
+            <div class="flex flex-col sm:flex-row justify-center gap-3 pt-2">
+                <button onclick="switchMainTab('topic')" class="px-6 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-md shadow-indigo-200 transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-layer-group"></i>
+                    <span>Luyện tập theo từng dạng ngay</span>
+                </button>
+                <button onclick="switchMainTab('mixed')" class="px-6 py-3.5 rounded-xl bg-white hover:bg-slate-50 text-indigo-700 border border-indigo-200 font-bold transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-shuffle"></i>
+                    <span>Thử sức đề tổng hợp 10 câu</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: CHỌN DẠNG BÀI ==================== -->
+        <section id="view-topic" class="hidden fade-in space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                <h2 class="text-xl font-extrabold text-slate-900 mb-1">Chọn chuyên đề luyện tập (10 câu / lượt)</h2>
+                <p class="text-sm text-slate-500">Hệ thống sẽ ưu tiên đưa các câu bạn từng làm sai trong chuyên đề đó vào bài luyện tập trước.</p>
+            </div>
+
+            <div id="topic-cards-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- Topic cards rendered dynamically by JS -->
+            </div>
+        </section>
+
+        <!-- ==================== TAB 4: AI TẠO BÀI TẬP THEO CHỦ ĐỀ ==================== -->
+        <section id="view-ai" class="hidden fade-in space-y-6">
+            <!-- AI Generator Form Card -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-600 text-white flex items-center justify-center text-xl shadow-md shadow-violet-200">
+                            <i class="fa-solid fa-robot"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-xl font-extrabold text-slate-900">AI Tạo Bài Tập Câu Cảm Thán Theo Chủ Đề</h2>
+                            <p class="text-xs sm:text-sm text-slate-500">Nhập chủ đề yêu thích, AI sẽ biên soạn câu hỏi trắc nghiệm chuẩn ngữ pháp kèm giải thích tiếng Việt.</p>
+                        </div>
+                    </div>
+                    <div id="ai-saved-counter-box" class="flex items-center gap-2 bg-violet-50 border border-violet-200 px-3.5 py-2 rounded-xl self-start sm:self-center">
+                        <i class="fa-solid fa-database text-violet-600 text-sm"></i>
+                        <span class="text-xs font-semibold text-violet-900">Ngân hàng AI: <strong id="ai-saved-count">0</strong> câu</span>
+                    </div>
+                </div>
+
+                <div class="mt-6 space-y-5">
+                    <!-- Topic Input + Quick Chips -->
+                    <div>
+                        <label for="ai-topic-input" class="block text-sm font-bold text-slate-800 mb-2">
+                            1. Nhập chủ đề bạn muốn luyện tập <span class="text-rose-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <input type="text" id="ai-topic-input" placeholder="Ví dụ: Du lịch biển, Ẩm thực đường phố, Bóng đá, Công nghệ AI, Trường học..."
+                                class="w-full px-4 py-3.5 rounded-xl border border-slate-300 focus:border-violet-500 focus:ring-4 focus:ring-violet-500/15 outline-none text-sm sm:text-base transition pr-10">
+                            <button onclick="document.getElementById('ai-topic-input').value = ''" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1" title="Xóa nội dung">
+                                <i class="fa-solid fa-circle-xmark"></i>
+                            </button>
+                        </div>
+
+                        <!-- Quick Topic Chips -->
+                        <div class="mt-2.5 flex flex-wrap items-center gap-2">
+                            <span class="text-xs font-medium text-slate-400 mr-1">Gợi ý nhanh:</span>
+                            <button type="button" onclick="setAiTopic('Du lịch & Khám phá (Travel)')" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-slate-100 hover:bg-violet-100 hover:text-violet-700 text-slate-600 transition">✈️ Du lịch</button>
+                            <button type="button" onclick="setAiTopic('Ẩm thực & Nấu ăn (Food & Cooking)')" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-slate-100 hover:bg-violet-100 hover:text-violet-700 text-slate-600 transition">🍜 Ẩm thực</button>
+                            <button type="button" onclick="setAiTopic('Bóng đá & Thể thao (Football & Sports)')" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-slate-100 hover:bg-violet-100 hover:text-violet-700 text-slate-600 transition">⚽ Bóng đá</button>
+                            <button type="button" onclick="setAiTopic('Công nghệ & Trí tuệ nhân tạo (Technology)')" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-slate-100 hover:bg-violet-100 hover:text-violet-700 text-slate-600 transition">💻 Công nghệ</button>
+                            <button type="button" onclick="setAiTopic('Trường học & Thi cử (School & Exams)')" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-slate-100 hover:bg-violet-100 hover:text-violet-700 text-slate-600 transition">🎓 Trường học</button>
+                            <button type="button" onclick="setAiTopic('Thời tiết & Thiên nhiên (Weather & Nature)')" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-slate-100 hover:bg-violet-100 hover:text-violet-700 text-slate-600 transition">🌦️ Thời tiết</button>
+                            <button type="button" onclick="setAiTopic('Âm nhạc & Phim ảnh (Music & Movies)')" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-slate-100 hover:bg-violet-100 hover:text-violet-700 text-slate-600 transition">🎬 Phim & Nhạc</button>
+                        </div>
+                    </div>
+
+                    <!-- Structure & Count Options -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="ai-category-select" class="block text-sm font-bold text-slate-800 mb-2">
+                                2. Dạng cấu trúc câu cảm thán
+                            </label>
+                            <select id="ai-category-select" class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white focus:border-violet-500 focus:ring-4 focus:ring-violet-500/15 outline-none text-sm font-medium text-slate-700">
+                                <option value="0">Tất cả 5 dạng cấu trúc (Trộn ngẫu nhiên)</option>
+                                <option value="1">Dạng 1: Câu cảm thán với WHAT</option>
+                                <option value="2">Dạng 2: Câu cảm thán với HOW</option>
+                                <option value="3">Dạng 3: Cấu trúc SO và SUCH</option>
+                                <option value="4">Dạng 4: Câu cảm thán Phủ định (Isn't/Aren't...)</option>
+                                <option value="5">Dạng 5: Mẫu câu giao tiếp (Động viên / Vui mừng)</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="ai-count-select" class="block text-sm font-bold text-slate-800 mb-2">
+                                3. Số lượng câu hỏi muốn tạo
+                            </label>
+                            <select id="ai-count-select" class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white focus:border-violet-500 focus:ring-4 focus:ring-violet-500/15 outline-none text-sm font-medium text-slate-700">
+                                <option value="5">5 câu hỏi (Nhanh gọn)</option>
+                                <option value="10" selected>10 câu hỏi (Tiêu chuẩn 1 lượt luyện)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Error / Status Alert Box -->
+                    <div id="ai-error-box" class="hidden rounded-xl bg-rose-50 border border-rose-200 p-4 text-sm text-rose-700 flex items-start gap-3">
+                        <i class="fa-solid fa-circle-exclamation mt-0.5 text-rose-600"></i>
+                        <div id="ai-error-text" class="flex-grow"></div>
+                    </div>
+
+                    <!-- Generate Button -->
+                    <div class="pt-1 flex flex-col sm:flex-row items-center gap-3">
+                        <button id="ai-generate-btn" onclick="generateAiQuestions()" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white font-bold shadow-md shadow-violet-200 transition flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
+                            <i id="ai-btn-icon" class="fa-solid fa-wand-magic-sparkles"></i>
+                            <span id="ai-btn-text">✨ Tạo câu hỏi với AI</span>
+                        </button>
+                        <span id="ai-loading-hint" class="hidden text-xs text-violet-600 font-medium animate-pulse">
+                            Đang kết nối Gemini AI để biên soạn câu hỏi và giải thích ngữ pháp...
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Generated Preview & Actions Area -->
+            <div id="ai-result-container" class="hidden bg-white rounded-2xl border border-violet-200 p-6 sm:p-8 shadow-sm space-y-5 fade-in">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+                    <div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="text-xs font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-violet-100 text-violet-700">✨ AI Generated</span>
+                            <span id="ai-result-topic-badge" class="text-xs font-semibold text-slate-500">Chủ đề: ...</span>
+                        </div>
+                        <h3 class="text-lg font-extrabold text-slate-900">Bộ <span id="ai-result-count">0</span> câu hỏi vừa được tạo thành công!</h3>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2.5">
+                        <button onclick="practiceGeneratedAiBatch()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm transition flex items-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-play"></i>
+                            <span>Luyện ngay bộ này</span>
+                        </button>
+                        <button id="ai-save-bank-btn" onclick="saveGeneratedBatchToBank()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition flex items-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-floppy-disk"></i>
+                            <span>Lưu vào Ngân hàng câu hỏi</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- List of newly generated questions -->
+                <div id="ai-preview-list" class="space-y-3 max-h-[480px] overflow-y-auto pr-1">
+                    <!-- Rendered dynamically -->
+                </div>
+            </div>
+
+            <!-- Saved AI Questions Management Card -->
+            <div id="ai-management-card" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-folder-plus text-violet-600"></i>
+                            <span>Quản lý câu hỏi AI đã lưu (<span id="ai-manage-total">0</span> câu)</span>
+                        </h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Các câu hỏi này đã được gộp chung vào ngân hàng đề (100+ câu) và tự động áp dụng cơ chế ôn lại khi làm sai.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="startQuiz('ai_only', null)" class="px-4 py-2 rounded-xl bg-violet-100 hover:bg-violet-200 text-violet-800 text-xs font-bold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-bolt"></i>
+                            <span>Luyện riêng câu hỏi AI</span>
+                        </button>
+                        <button onclick="openClearAiModal()" class="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-trash"></i>
+                            <span>Xóa hết câu AI (Về 100 câu gốc)</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3 & QUIZ INTERFACE ==================== -->
+        <section id="view-quiz" class="hidden fade-in max-w-3xl mx-auto">
+            <!-- Quiz Header Bar -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm mb-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div>
+                        <span id="quiz-mode-label" class="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">Chế độ luyện tập</span>
+                        <h2 id="quiz-title" class="text-base sm:text-lg font-bold text-slate-900 mt-1">Đang tải bài tập...</h2>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="text-right">
+                            <span class="text-xs text-slate-500 block">Điểm hiện tại</span>
+                            <span class="font-extrabold text-indigo-600 text-base"><span id="quiz-live-score">0</span> / <span id="quiz-total-q">10</span></span>
+                        </div>
+                        <button onclick="exitQuiz()" class="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition" title="Thoát bài luyện">
+                            <i class="fa-solid fa-xmark text-lg"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                    <div id="quiz-progress-bar" class="bg-indigo-600 h-full transition-all duration-300 rounded-full" style="width: 10%"></div>
+                </div>
+                <div class="flex justify-between text-xs text-slate-500 mt-1.5 font-medium">
+                    <span>Câu <span id="quiz-current-num">1</span> / 10</span>
+                    <span id="quiz-priority-info" class="text-rose-600 font-semibold"></span>
+                </div>
+            </div>
+
+            <!-- Question Card -->
+            <div id="quiz-question-card" class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+                <!-- Badges row -->
+                <div class="flex flex-wrap items-center gap-2 mb-4">
+                    <span id="q-category-badge" class="text-xs font-semibold bg-slate-100 text-slate-700 px-3 py-1 rounded-full">Dạng 1</span>
+                    <span id="q-ai-badge" class="hidden text-xs font-bold bg-violet-100 text-violet-700 border border-violet-200 px-3 py-1 rounded-full flex items-center gap-1">
+                        <span>✨ AI Generated</span>
+                        <span id="q-ai-topic-tag" class="font-medium text-violet-600"></span>
+                    </span>
+                    <span id="q-review-badge" class="hidden text-xs font-bold bg-rose-100 text-rose-700 border border-rose-200 px-3 py-1 rounded-full flex items-center gap-1.5">
+                        <i class="fa-solid fa-rotate-left"></i>
+                        <span>Ôn tập câu từng sai</span>
+                    </span>
+                    <span id="q-type-badge" class="text-xs font-medium text-slate-400 ml-auto">Trắc nghiệm</span>
+                </div>
+
+                <!-- Question Prompt -->
+                <div id="q-prompt" class="text-lg sm:text-xl font-bold text-slate-900 leading-relaxed mb-6">
+                    <!-- Question text -->
+                </div>
+
+                <!-- Options Container -->
+                <div id="q-options" class="space-y-3">
+                    <!-- Options injected here -->
+                </div>
+
+                <!-- Immediate Feedback & Explanation Box -->
+                <div id="q-feedback-box" class="hidden mt-6 rounded-xl p-4 sm:p-5 border transition-all">
+                    <div class="flex items-start gap-3">
+                        <div id="q-feedback-icon" class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 text-white"></div>
+                        <div class="flex-grow">
+                            <h4 id="q-feedback-title" class="font-bold text-base mb-1"></h4>
+                            <p id="q-feedback-explanation" class="text-sm leading-relaxed text-slate-700"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Next Button -->
+                <div class="mt-6 flex justify-end">
+                    <button id="q-next-btn" onclick="nextQuestion()" class="hidden px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-md shadow-indigo-200 transition flex items-center gap-2">
+                        <span id="q-next-btn-text">Câu tiếp theo</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quiz Summary Card (Hidden until finished) -->
+            <div id="quiz-summary-card" class="hidden bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
+                <div class="text-center border-b border-slate-100 pb-6">
+                    <div id="summary-trophy" class="w-16 h-16 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-3xl mx-auto mb-3">
+                        <i class="fa-solid fa-trophy"></i>
+                    </div>
+                    <h2 class="text-2xl font-extrabold text-slate-900">Hoàn thành bài luyện tập!</h2>
+                    <p id="summary-subtitle" class="text-sm text-slate-500 mt-1">Kết quả chi tiết lượt làm bài của bạn</p>
+
+                    <div class="grid grid-cols-3 gap-3 max-w-md mx-auto mt-5">
+                        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+                            <span class="text-xs text-emerald-700 block font-medium">Số câu đúng</span>
+                            <span id="summary-correct" class="text-2xl font-extrabold text-emerald-700">0</span>
+                        </div>
+                        <div class="bg-rose-50 border border-rose-200 rounded-xl p-3">
+                            <span class="text-xs text-rose-700 block font-medium">Số câu sai</span>
+                            <span id="summary-wrong" class="text-2xl font-extrabold text-rose-700">0</span>
+                        </div>
+                        <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3">
+                            <span class="text-xs text-indigo-700 block font-medium">Chính xác</span>
+                            <span id="summary-percent" class="text-2xl font-extrabold text-indigo-700">0%</span>
+                        </div>
+                    </div>
+
+                    <p id="summary-spaced-note" class="text-xs text-slate-500 mt-4 bg-slate-50 inline-block px-4 py-2 rounded-lg border border-slate-200"></p>
+                </div>
+
+                <!-- Review List of the 10 questions -->
+                <div>
+                    <h3 class="font-bold text-slate-800 mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-list-check text-indigo-600"></i>
+                        <span>Xem lại chi tiết 10 câu vừa làm</span>
+                    </h3>
+                    <div id="summary-review-list" class="space-y-3 max-h-96 overflow-y-auto pr-1">
+                        <!-- Review items injected here -->
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-col sm:flex-row gap-3 pt-2">
+                    <button onclick="retryCurrentQuiz()" class="flex-1 py-3.5 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-md shadow-indigo-200 transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-rotate-right"></i>
+                        <span>Luyện tiếp 10 câu mới (Ưu tiên câu sai)</span>
+                    </button>
+                    <button onclick="switchMainTab('topic')" class="py-3.5 px-5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-layer-group"></i>
+                        <span>Chọn dạng khác</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-400">
+        Ngân hàng <span id="footer-total-q">100</span> câu hỏi Câu Cảm Thán Tiếng Anh • Tích hợp Gemini AI & tự động ưu tiên ôn tập câu sai
+    </footer>
+
+    <!-- ==================== MODAL: XÁC NHẬN XÓA CÂU HỎI AI ==================== -->
+    <div id="clear-ai-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl fade-in">
+            <div class="w-12 h-12 rounded-full bg-violet-100 text-violet-600 flex items-center justify-center text-xl mb-4">
+                <i class="fa-solid fa-robot"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mb-2">Xóa toàn bộ câu hỏi do AI tạo?</h3>
+            <p class="text-sm text-slate-600 mb-6">
+                Tất cả các câu hỏi AI đã lưu sẽ bị xóa và ngân hàng câu hỏi sẽ quay về <strong>100 câu gốc</strong>. Tiến độ học của 100 câu gốc vẫn được giữ nguyên.
+            </p>
+            <div class="flex justify-end gap-3">
+                <button onclick="closeClearAiModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
+                    Hủy bỏ
+                </button>
+                <button onclick="confirmClearAiQuestions()" class="px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-semibold transition">
+                    Xóa câu hỏi AI
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: DANH SÁCH CÂU HAY SAI ==================== -->
+    <div id="wrong-list-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden fade-in">
+            <div class="p-5 border-b border-slate-200 flex items-center justify-between bg-rose-50/50">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center">
+                        <i class="fa-solid fa-rotate-left"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-900">Danh sách câu đang cần ôn lại</h3>
+                        <p class="text-xs text-slate-500">Các câu này sẽ tự động được ưu tiên xuất hiện trong bài luyện tiếp theo</p>
+                    </div>
+                </div>
+                <button onclick="closeWrongListModal()" class="p-2 text-slate-400 hover:text-slate-700 rounded-lg">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div id="wrong-list-body" class="p-5 overflow-y-auto space-y-3 flex-grow">
+                <!-- Populated by JS -->
+            </div>
+            <div class="p-4 border-t border-slate-200 bg-slate-50 flex justify-between items-center">
+                <span class="text-xs text-slate-500">Trả lời đúng 1 lần sẽ gỡ khỏi danh sách này.</span>
+                <div class="flex gap-2">
+                    <button id="practice-wrong-btn" onclick="startWrongOnlyQuiz()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">
+                        Luyện ngay các câu này
+                    </button>
+                    <button onclick="closeWrongListModal()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition">
+                        Đóng
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: XÁC NHẬN RESET ==================== -->
+    <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl fade-in">
+            <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center text-xl mb-4">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mb-2">Xóa toàn bộ lịch sử học tập?</h3>
+            <p class="text-sm text-slate-600 mb-6">
+                Tất cả dữ liệu về số câu đã thuộc và danh sách các câu làm sai sẽ bị đặt lại về 0. Bạn có chắc chắn muốn tiếp tục?
+            </p>
+            <div class="flex justify-end gap-3">
+                <button onclick="closeResetModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
+                    Hủy bỏ
+                </button>
+                <button onclick="confirmResetProgress()" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition">
+                    Xóa dữ liệu
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT LOGIC & 100 QUESTIONS BANK ==================== -->
+    <script>
+        // Danh sách 5 chuyên đề
+        const TOPICS = [
+            {
+                id: 1,
+                code: "Dạng 1",
+                title: "Câu cảm thán với WHAT",
+                subtitle: "Số ít (a/an), số nhiều, không đếm được & mở rộng S+V",
+                icon: "fa-quote-left",
+                color: "indigo"
+            },
+            {
+                id: 2,
+                code: "Dạng 2",
+                title: "Câu cảm thán với HOW",
+                subtitle: "How + adj/adv + S + V/be! (Phân biệt tính từ & trạng từ)",
+                icon: "fa-bolt",
+                color: "amber"
+            },
+            {
+                id: 3,
+                code: "Dạng 3",
+                title: "Cấu trúc SO và SUCH",
+                subtitle: "So + adj/adv vs. Such (+ a/an) + adj + N",
+                icon: "fa-sliders",
+                color: "emerald"
+            },
+            {
+                id: 4,
+                code: "Dạng 4",
+                title: "Câu cảm thán Phủ định",
+                subtitle: "To be (phủ định) + S + Adj! mang nghĩa khẳng định",
+                icon: "fa-circle-exclamation",
+                color: "rose"
+            },
+            {
+                id: 5,
+                code: "Dạng 5",
+                title: "Câu cảm thán Giao tiếp",
+                subtitle: "Các mẫu câu động viên, trấn an & bày tỏ niềm vui",
+                icon: "fa-comments",
+                color: "sky"
+            }
+        ];
+
+        // Ngân hàng đúng 100 câu hỏi (20 câu / dạng)
+        const QUESTION_BANK = [
+            // ================= DẠNG 1: WHAT (IDs 1 - 20) =================
+            {
+                id: 1, topic: 1, type: "Trắc nghiệm",
+                q: "_______ beautiful girl she is!",
+                options: ["What a", "What an", "What", "How a"],
+                answer: 0,
+                exp: "Danh từ 'girl' là danh từ đếm được số ít, tính từ 'beautiful' bắt đầu bằng phụ âm /b/ nên dùng cấu trúc: What + a + adj + N + S + V!"
+            },
+            {
+                id: 2, topic: 1, type: "Trắc nghiệm",
+                q: "_______ interesting novel I have just read!",
+                options: ["What a", "What an", "What", "How"],
+                answer: 1,
+                exp: "'Novel' là danh từ đếm được số ít, tính từ 'interesting' bắt đầu bằng nguyên âm /ɪ/ nên phải dùng mạo từ 'an': What an interesting novel!"
+            },
+            {
+                id: 3, topic: 1, type: "Trắc nghiệm",
+                q: "_______ beautiful flowers they are!",
+                options: ["What a", "What an", "What", "How"],
+                answer: 2,
+                exp: "'Flowers' là danh từ đếm được số nhiều nên KHÔNG dùng mạo từ a/an. Công thức: What + adj + N (số nhiều) + S + be!"
+            },
+            {
+                id: 4, topic: 1, type: "Trắc nghiệm",
+                q: "_______ terrible weather we are having today!",
+                options: ["What a", "What an", "What", "How a"],
+                answer: 2,
+                exp: "'Weather' (thời tiết) là danh từ KHÔNG đếm được trong tiếng Anh nên tuyệt đối không dùng mạo từ a/an."
+            },
+            {
+                id: 5, topic: 1, type: "Trắc nghiệm",
+                q: "_______ delicious meal we have tasted!",
+                options: ["What", "What a", "What an", "How"],
+                answer: 1,
+                exp: "'Meal' (bữa ăn) là danh từ đếm được số ít, 'delicious' bắt đầu bằng phụ âm nên dùng 'What a delicious meal'."
+            },
+            {
+                id: 6, topic: 1, type: "Trắc nghiệm",
+                q: "_______ smart students we met at the competition!",
+                options: ["What a", "What an", "What", "How"],
+                answer: 2,
+                exp: "'Students' là danh từ đếm được số nhiều nên không dùng mạo từ a/an."
+            },
+            {
+                id: 7, topic: 1, type: "Trắc nghiệm",
+                q: "_______ difficult grammar this lesson has!",
+                options: ["What", "What a", "What an", "How"],
+                answer: 0,
+                exp: "'Grammar' (ngữ pháp) là danh từ không đếm được nên không dùng mạo từ a/an."
+            },
+            {
+                id: 8, topic: 1, type: "Trắc nghiệm",
+                q: "_______ honest man he is!",
+                options: ["What a", "What an", "What", "How"],
+                answer: 1,
+                exp: "'Man' là danh từ số ít. Chữ 'h' trong 'honest' là âm câm, phát âm bắt đầu bằng nguyên âm /ɒ/ nên phải dùng 'an'."
+            },
+            {
+                id: 9, topic: 1, type: "Trắc nghiệm",
+                q: "_______ tasty food your mother cooked!",
+                options: ["What a", "What an", "What", "How"],
+                answer: 2,
+                exp: "'Food' (đồ ăn/thức ăn) là danh từ không đếm được nên dùng 'What tasty food!'."
+            },
+            {
+                id: 10, topic: 1, type: "Trắc nghiệm",
+                q: "_______ tight shoes these are! My feet hurt.",
+                options: ["What", "What a", "What an", "How"],
+                answer: 0,
+                exp: "'Shoes' (đôi giày) là danh từ số nhiều nên không dùng mạo từ a/an."
+            },
+            {
+                id: 11, topic: 1, type: "Tìm lỗi sai / Chọn câu đúng",
+                q: "Chọn câu cảm thán ĐÚNG ngữ pháp:",
+                options: [
+                    "What a small apartments!",
+                    "What small apartments!",
+                    "What an small apartments!",
+                    "How small apartments!"
+                ],
+                answer: 1,
+                exp: "'Apartments' (những căn hộ) là danh từ số nhiều nên không dùng a/an -> 'What small apartments!' là đáp án đúng."
+            },
+            {
+                id: 12, topic: 1, type: "Trắc nghiệm",
+                q: "_______ useful piece of advice you gave me!",
+                options: ["What a", "What an", "What", "How"],
+                answer: 0,
+                exp: "Bản thân 'advice' không đếm được, nhưng cụm 'piece of advice' là danh từ đếm được số ít. 'Useful' bắt đầu bằng phụ âm /j/ nên dùng 'What a'."
+            },
+            {
+                id: 13, topic: 1, type: "Trắc nghiệm",
+                q: "_______ exciting news we have just heard!",
+                options: ["What an", "What a", "What", "How"],
+                answer: 2,
+                exp: "'News' (tin tức) tuy có chữ 's' ở cuối nhưng là danh từ KHÔNG đếm được, nên không dùng a/an."
+            },
+            {
+                id: 14, topic: 1, type: "Trắc nghiệm",
+                q: "_______ lazy student! He never does his homework.",
+                options: ["What a", "What an", "What", "How"],
+                answer: 0,
+                exp: "'Student' là danh từ đếm được số ít, 'lazy' bắt đầu bằng phụ âm /l/ nên dùng 'What a lazy student!'."
+            },
+            {
+                id: 15, topic: 1, type: "Viết lại câu",
+                q: "Viết lại câu sau dùng 'What': 'The picture they saw was very good.'",
+                options: [
+                    "What good picture they saw!",
+                    "What a good picture they saw!",
+                    "What an good picture they saw!",
+                    "What a good picture did they see!"
+                ],
+                answer: 1,
+                exp: "Cấu trúc mở rộng: What + a/an + adj + N + S + V! (Không đảo ngữ ở mệnh đề S + V phía sau)."
+            },
+            {
+                id: 16, topic: 1, type: "Trắc nghiệm",
+                q: "_______ awful day it was yesterday!",
+                options: ["What a", "What an", "What", "How"],
+                answer: 1,
+                exp: "'Day' là danh từ đếm được số ít, 'awful' bắt đầu bằng nguyên âm /ɔː/ nên dùng 'What an awful day'."
+            },
+            {
+                id: 17, topic: 1, type: "Trắc nghiệm",
+                q: "_______ heavy traffic there is on this street!",
+                options: ["What a", "What an", "What", "How"],
+                answer: 2,
+                exp: "'Traffic' (giao thông/xe cộ) là danh từ không đếm được nên không dùng mạo từ a/an."
+            },
+            {
+                id: 18, topic: 1, type: "Trắc nghiệm",
+                q: "_______ expensive furniture they bought for their new house!",
+                options: ["What an", "What a", "What", "How"],
+                answer: 2,
+                exp: "'Furniture' (đồ nội thất) là danh từ không đếm được trong tiếng Anh nên không dùng a/an."
+            },
+            {
+                id: 19, topic: 1, type: "Tìm lỗi sai / Chọn câu đúng",
+                q: "Chọn câu đúng để khen những bông hoa đẹp:",
+                options: [
+                    "What beautiful flowers are!",
+                    "What a beautiful flowers they are!",
+                    "What beautiful flowers they are!",
+                    "What beautiful flowers are they!"
+                ],
+                answer: 2,
+                exp: "Nếu có động từ 'are' ở cuối câu cảm thán với What thì bắt buộc phải có chủ ngữ 'they' đứng trước 'are': What beautiful flowers they are!"
+            },
+            {
+                id: 20, topic: 1, type: "Trắc nghiệm",
+                q: "_______ wonderful time we had at the beach!",
+                options: ["What", "What a", "What an", "How"],
+                answer: 1,
+                exp: "Trong cụm cố định 'have a wonderful time' (có khoảng thời gian tuyệt vời), 'time' dùng với mạo từ 'a' -> 'What a wonderful time we had!'."
+            },
+
+            // ================= DẠNG 2: HOW (IDs 21 - 40) =================
+            {
+                id: 21, topic: 2, type: "Trắc nghiệm",
+                q: "_______ impressive the car is!",
+                options: ["What", "What an", "How", "So"],
+                answer: 2,
+                exp: "Sau chỗ trống là tính từ 'impressive' + chủ ngữ 'the car' + động từ 'is' (không có cụm danh từ sau tính từ) nên dùng cấu trúc: How + adj + S + be!"
+            },
+            {
+                id: 22, topic: 2, type: "Trắc nghiệm",
+                q: "How _______ she sings! Everyone is applauding.",
+                options: ["good", "well", "better", "nice"],
+                answer: 1,
+                exp: "Động từ chính trong câu là động từ thường 'sings' (hát), do đó cần một trạng từ 'well' để bổ nghĩa: How + adv + S + V!"
+            },
+            {
+                id: 23, topic: 2, type: "Trắc nghiệm",
+                q: "_______ fun it is to play games with friends!",
+                options: ["How", "What a", "Such", "How a"],
+                answer: 0,
+                exp: "Cấu trúc: How + adj (fun) + S (it) + be (is)!"
+            },
+            {
+                id: 24, topic: 2, type: "Trắc nghiệm",
+                q: "How _______ the weather is today!",
+                options: ["beautifully", "beautiful", "beauty", "beautify"],
+                answer: 1,
+                exp: "Động từ của câu là 'is' (to be), vì vậy sau How ta phải dùng tính từ 'beautiful'."
+            },
+            {
+                id: 25, topic: 2, type: "Trắc nghiệm",
+                q: "_______ fast he runs! Nobody can catch him.",
+                options: ["What", "How", "Such", "So a"],
+                answer: 1,
+                exp: "'Fast' vừa là tính từ vừa là trạng từ, ở đây bổ nghĩa cho động từ 'runs'. Cấu trúc: How + adv + S + V!"
+            },
+            {
+                id: 26, topic: 2, type: "Viết lại câu",
+                q: "Chuyển sang câu cảm thán với 'How': 'The exam was very difficult.'",
+                options: [
+                    "How difficult was the exam!",
+                    "How difficult the exam was!",
+                    "How a difficult exam it was!",
+                    "How difficulty the exam was!"
+                ],
+                answer: 1,
+                exp: "Trong câu cảm thán với How, KHÔNG đảo động từ 'was' lên trước chủ ngữ 'the exam'. Thứ tự đúng: How + adj + S + V!"
+            },
+            {
+                id: 27, topic: 2, type: "Trắc nghiệm",
+                q: "How _______ your little sister looks in that pink dress!",
+                options: ["cutely", "cute", "cuteness", "more cute"],
+                answer: 1,
+                exp: "'Looks' (trông có vẻ) là động từ nối (linking verb), theo sau nó phải là tính từ 'cute'."
+            },
+            {
+                id: 28, topic: 2, type: "Trắc nghiệm",
+                q: "_______ fluently Minh speaks English!",
+                options: ["What", "How", "Such", "What a"],
+                answer: 1,
+                exp: "'Fluently' là trạng từ bổ nghĩa cho động từ 'speaks', nên dùng 'How': How + adv + S + V!"
+            },
+            {
+                id: 29, topic: 2, type: "Phân biệt What & How",
+                q: "Chọn từ thích hợp điền vào chỗ trống: '_______ cold the water is!'",
+                options: ["How", "What", "What a", "Such"],
+                answer: 0,
+                exp: "Tính từ 'cold' đứng trước chủ ngữ 'the water' + 'is' (không tạo thành cụm danh từ 'cold water') nên phải dùng 'How'."
+            },
+            {
+                id: 30, topic: 2, type: "Trắc nghiệm",
+                q: "How _______ time flies when we are having fun!",
+                options: ["quick", "quickly", "quickness", "quicker"],
+                answer: 1,
+                exp: "'Flies' (trôi qua) là động từ thường, cần trạng từ 'quickly' để bổ nghĩa."
+            },
+            {
+                id: 31, topic: 2, type: "Trắc nghiệm",
+                q: "_______ generous of you to help the poor!",
+                options: ["What", "How", "Such", "What a"],
+                answer: 1,
+                exp: "Cấu trúc cảm thán khen ngợi tính cách: How + adj + of + O + to V! (How generous of you...)"
+            },
+            {
+                id: 32, topic: 2, type: "Viết lại câu",
+                q: "Viết lại câu dùng 'How': 'She dances very gracefully.'",
+                options: [
+                    "How graceful she dances!",
+                    "How gracefully does she dance!",
+                    "How gracefully she dances!",
+                    "How gracefully dances she!"
+                ],
+                answer: 2,
+                exp: "Giữ nguyên trạng từ 'gracefully' và không đảo trợ động từ: How gracefully she dances!"
+            },
+            {
+                id: 33, topic: 2, type: "Trắc nghiệm",
+                q: "How _______ the food smells! I'm starving.",
+                options: ["deliciously", "delicious", "delicacy", "more delicious"],
+                answer: 1,
+                exp: "'Smells' (có mùi) là động từ tri giác/nối (linking verb) nên đi với tính từ 'delicious'."
+            },
+            {
+                id: 34, topic: 2, type: "Trắc nghiệm",
+                q: "_______ heavily it is raining outside!",
+                options: ["What", "What a", "How", "Such"],
+                answer: 2,
+                exp: "'Heavily' là trạng từ bổ nghĩa cho động từ 'is raining', bắt buộc dùng 'How'."
+            },
+            {
+                id: 35, topic: 2, type: "Trắc nghiệm",
+                q: "How _______ those puppies are!",
+                options: ["adorable", "adorably", "adore", "adoration"],
+                answer: 0,
+                exp: "Động từ chính là 'are' (to be) nên dùng tính từ 'adorable' (đáng yêu)."
+            },
+            {
+                id: 36, topic: 2, type: "Phân biệt What & How",
+                q: "So sánh 2 câu sau và chọn câu ĐÚNG:",
+                options: [
+                    "How an expensive watch it is!",
+                    "What expensive the watch is!",
+                    "How expensive the watch is!",
+                    "How expensive is the watch!"
+                ],
+                answer: 2,
+                exp: "How đi trực tiếp với tính từ 'expensive' rồi đến chủ ngữ 'the watch' + 'is'. Không dùng mạo từ a/an sau How."
+            },
+            {
+                id: 37, topic: 2, type: "Trắc nghiệm",
+                q: "_______ hard-working the students in this class are!",
+                options: ["What", "How", "Such", "What a"],
+                answer: 1,
+                exp: "'Hard-working' là tính từ đứng trước cụm chủ ngữ 'the students in this class' + 'are' -> dùng 'How'."
+            },
+            {
+                id: 38, topic: 2, type: "Trắc nghiệm",
+                q: "How _______ he solved that complicated math problem!",
+                options: ["clever", "cleverly", "cleverness", "more clever"],
+                answer: 1,
+                exp: "'Solved' (giải quyết) là động từ thường, nên cần trạng từ 'cleverly' bổ nghĩa."
+            },
+            {
+                id: 39, topic: 2, type: "Trắc nghiệm",
+                q: "_______ peaceful the countryside looks at sunset!",
+                options: ["What", "What a", "How", "Such"],
+                answer: 2,
+                exp: "'Peaceful' (yên bình) là tính từ đi sau How, bổ nghĩa cho 'the countryside looks'."
+            },
+            {
+                id: 40, topic: 2, type: "Viết lại câu",
+                q: "Chọn câu tương đương với: 'What a tall building it is!'",
+                options: [
+                    "How tall the building is!",
+                    "How tall is the building!",
+                    "How a tall building it is!",
+                    "How tall building it is!"
+                ],
+                answer: 0,
+                exp: "Chuyển từ 'What + a + adj + N + S + be!' sang 'How + adj + S + be!': How tall the building is!"
+            },
+
+            // ================= DẠNG 3: SO & SUCH (IDs 41 - 60) =================
+            {
+                id: 41, topic: 3, type: "Trắc nghiệm",
+                q: "It was _______ a boring film that I fell asleep!",
+                options: ["so", "such", "how", "what"],
+                answer: 1,
+                exp: "Sau chỗ trống có cụm danh từ đếm được số ít 'a boring film' nên dùng 'such': Such + a/an + adj + N!"
+            },
+            {
+                id: 42, topic: 3, type: "Trắc nghiệm",
+                q: "You are _______ tall! You could be a basketball player.",
+                options: ["such", "such a", "so", "what"],
+                answer: 2,
+                exp: "Sau chỗ trống chỉ có tính từ 'tall' (không có danh từ theo sau) nên dùng 'so': S + be + so + adj!"
+            },
+            {
+                id: 43, topic: 3, type: "Trắc nghiệm",
+                q: "They are _______ friendly neighbors! We love living here.",
+                options: ["so", "such", "such a", "how"],
+                answer: 1,
+                exp: "'Friendly neighbors' là cụm danh từ số nhiều nên dùng 'such' (không dùng a/an)."
+            },
+            {
+                id: 44, topic: 3, type: "Trắc nghiệm",
+                q: "Today is _______ hot! Let's go swimming.",
+                options: ["such", "such a", "so", "what a"],
+                answer: 2,
+                exp: "'Hot' là tính từ đứng một mình, không có danh từ theo sau nên dùng 'so'."
+            },
+            {
+                id: 45, topic: 3, type: "Trắc nghiệm",
+                q: "He is _______ intelligent boy!",
+                options: ["so", "such", "such an", "such a"],
+                answer: 2,
+                exp: "'Boy' là danh từ đếm được số ít, 'intelligent' bắt đầu bằng nguyên âm /ɪ/ nên dùng 'such an'."
+            },
+            {
+                id: 46, topic: 3, type: "Trắc nghiệm",
+                q: "She spoke _______ softly that I could barely hear her!",
+                options: ["such", "such a", "so", "what"],
+                answer: 2,
+                exp: "'Softly' là trạng từ nên dùng 'so' (So + adj/adv)."
+            },
+            {
+                id: 47, topic: 3, type: "Trắc nghiệm",
+                q: "We had _______ awful weather during our trip!",
+                options: ["so", "such", "such an", "such a"],
+                answer: 1,
+                exp: "'Weather' là danh từ KHÔNG đếm được nên chỉ dùng 'such' (không thêm a/an)."
+            },
+            {
+                id: 48, topic: 3, type: "Viết lại câu",
+                q: "Chuyển câu sau sang cấu trúc 'Such': 'The dress is so expensive!'",
+                options: [
+                    "It is so expensive dress!",
+                    "It is such expensive dress!",
+                    "It is such an expensive dress!",
+                    "It is such a expensive dress!"
+                ],
+                answer: 2,
+                exp: "'Dress' đếm được số ít và 'expensive' bắt đầu bằng nguyên âm /ɪ/ -> It is such an expensive dress!"
+            },
+            {
+                id: 49, topic: 3, type: "Trắc nghiệm",
+                q: "This coffee tastes _______ bitter!",
+                options: ["such", "such a", "so", "what"],
+                answer: 2,
+                exp: "'Bitter' (đắng) là tính từ đứng một mình sau động từ nối 'tastes' -> dùng 'so'."
+            },
+            {
+                id: 50, topic: 3, type: "Trắc nghiệm",
+                q: "You have _______ lovely voice!",
+                options: ["so", "such", "such a", "such an"],
+                answer: 2,
+                exp: "'Voice' (giọng hát/giọng nói) là danh từ đếm được số ít -> 'such a lovely voice'."
+            },
+            {
+                id: 51, topic: 3, type: "Trắc nghiệm",
+                q: "It was _______ delicious food that everyone ate a lot!",
+                options: ["so", "such", "such a", "such an"],
+                answer: 1,
+                exp: "'Food' là danh từ không đếm được nên dùng 'such' (không có a/an)."
+            },
+            {
+                id: 52, topic: 3, type: "Trắc nghiệm",
+                q: "Why are you walking _______ slowly?",
+                options: ["such", "such a", "so", "what"],
+                answer: 2,
+                exp: "'Slowly' là trạng từ chỉ thể cách -> dùng 'so'."
+            },
+            {
+                id: 53, topic: 3, type: "Tìm lỗi sai / Chọn câu đúng",
+                q: "Chọn câu ĐÚNG ngữ pháp:",
+                options: [
+                    "She is so a kind girl!",
+                    "She is such kind girl!",
+                    "She is such a kind girl!",
+                    "She is so kind girl!"
+                ],
+                answer: 2,
+                exp: "Có cụm danh từ đếm được số ít 'kind girl' thì phải dùng 'such a kind girl'."
+            },
+            {
+                id: 54, topic: 3, type: "Trắc nghiệm",
+                q: "They are _______ cute kittens!",
+                options: ["so", "such a", "such", "how"],
+                answer: 2,
+                exp: "'Kittens' (những chú mèo con) là danh từ số nhiều -> dùng 'such' không có mạo từ."
+            },
+            {
+                id: 55, topic: 3, type: "Trắc nghiệm",
+                q: "The test was _______ easy! I finished it in 10 minutes.",
+                options: ["such", "so", "such an", "what"],
+                answer: 1,
+                exp: "'Easy' là tính từ đứng sau động từ 'was', không có danh từ đi kèm -> dùng 'so'."
+            },
+            {
+                id: 56, topic: 3, type: "Trắc nghiệm",
+                q: "He told _______ funny joke that we all laughed out loud!",
+                options: ["so", "such", "such a", "such an"],
+                answer: 2,
+                exp: "'Joke' (câu chuyện cười) là danh từ đếm được số ít -> 'such a funny joke'."
+            },
+            {
+                id: 57, topic: 3, type: "Viết lại câu",
+                q: "Viết lại câu dùng 'So': 'It was such a heavy box!'",
+                options: [
+                    "The box was such heavy!",
+                    "The box was so heavy!",
+                    "The box was so a heavy!",
+                    "So heavy the box was!"
+                ],
+                answer: 1,
+                exp: "Đưa danh từ 'the box' làm chủ ngữ: S + be + so + adj! -> The box was so heavy!"
+            },
+            {
+                id: 58, topic: 3, type: "Trắc nghiệm",
+                q: "I've never seen _______ big house before!",
+                options: ["so", "such", "such a", "how"],
+                answer: 2,
+                exp: "'House' là danh từ đếm được số ít -> 'such a big house'."
+            },
+            {
+                id: 59, topic: 3, type: "Trắc nghiệm",
+                q: "My brother is _______ lazy! He sleeps until noon.",
+                options: ["such", "such a", "so", "what"],
+                answer: 2,
+                exp: "'Lazy' là tính từ đứng một mình -> dùng 'so'."
+            },
+            {
+                id: 60, topic: 3, type: "Trắc nghiệm",
+                q: "It was _______ unforgettable experience!",
+                options: ["so", "such", "such a", "such an"],
+                answer: 3,
+                exp: "'Experience' (trải nghiệm) ở đây là danh từ đếm được số ít, 'unforgettable' bắt đầu bằng nguyên âm /ʌ/ nên dùng 'such an'."
+            },
+
+            // ================= DẠNG 4: CÂU CẢM THÁN PHỦ ĐỊNH (IDs 61 - 80) =================
+            {
+                id: 61, topic: 4, type: "Trắc nghiệm",
+                q: "_______ this exam difficult! I barely knew any answers.",
+                options: ["Is", "Isn't", "Aren't", "Doesn't"],
+                answer: 1,
+                exp: "Cấu trúc câu cảm thán phủ định: To be (phủ định) + S + Adj! Chủ ngữ 'this exam' số ít nên dùng 'Isn't'."
+            },
+            {
+                id: 62, topic: 4, type: "Trắc nghiệm",
+                q: "_______ these cats cute! Look at their big eyes.",
+                options: ["Isn't", "Aren't", "Don't", "Are"],
+                answer: 1,
+                exp: "Chủ ngữ 'these cats' là số nhiều nên dùng động từ to be phủ định số nhiều 'Aren't'."
+            },
+            {
+                id: 63, topic: 4, type: "Hiểu nghĩa câu",
+                q: "Câu cảm thán 'Isn't she beautiful!' mang ý nghĩa gì?",
+                options: [
+                    "Cô ấy không đẹp chút nào!",
+                    "Cô ấy thật là đẹp làm sao!",
+                    "Có phải cô ấy không đẹp không?",
+                    "Tại sao cô ấy lại đẹp?"
+                ],
+                answer: 1,
+                exp: "Tuy có hình thức phủ định 'Isn't', nhưng câu cảm thán phủ định luôn mang ý nghĩa KHẲNG ĐỊNH mạnh mẽ: Cô ấy đẹp làm sao!"
+            },
+            {
+                id: 64, topic: 4, type: "Trắc nghiệm",
+                q: "_______ the weather lovely today!",
+                options: ["Aren't", "Isn't", "Wasn't", "Don't"],
+                answer: 1,
+                exp: "'The weather' là danh từ không đếm được (chia số ít) và có 'today' (hiện tại) nên dùng 'Isn't'."
+            },
+            {
+                id: 65, topic: 4, type: "Trắc nghiệm",
+                q: "_______ that movie boring yesterday! I almost walked out.",
+                options: ["Isn't", "Aren't", "Wasn't", "Weren't"],
+                answer: 2,
+                exp: "Có trạng từ 'yesterday' (quá khứ) và chủ ngữ 'that movie' số ít nên dùng 'Wasn't'."
+            },
+            {
+                id: 66, topic: 4, type: "Trắc nghiệm",
+                q: "_______ those flowers fragrant! The whole room smells nice.",
+                options: ["Isn't", "Aren't", "Wasn't", "Doesn't"],
+                answer: 1,
+                exp: "Chủ ngữ 'those flowers' số nhiều ở hiện tại -> dùng 'Aren't'."
+            },
+            {
+                id: 67, topic: 4, type: "Trắc nghiệm",
+                q: "_______ your new phone expensive!",
+                options: ["Aren't", "Isn't", "Don't", "Doesn't"],
+                answer: 1,
+                exp: "'Your new phone' là danh từ số ít và 'expensive' là tính từ nên dùng to be phủ định 'Isn't'."
+            },
+            {
+                id: 68, topic: 4, type: "Trắc nghiệm",
+                q: "_______ the children noisy today!",
+                options: ["Isn't", "Aren't", "Wasn't", "Don't"],
+                answer: 1,
+                exp: "'The children' là danh từ số nhiều bất quy tắc (những đứa trẻ) -> dùng 'Aren't'."
+            },
+            {
+                id: 69, topic: 4, type: "Viết lại câu",
+                q: "Chuyển câu 'How smart your dog is!' sang dạng câu cảm thán phủ định:",
+                options: [
+                    "Isn't your dog smart!",
+                    "Aren't your dog smart!",
+                    "Doesn't your dog smart!",
+                    "Is your dog not smart!"
+                ],
+                answer: 0,
+                exp: "Áp dụng công thức: To be (phủ định) + S + Adj! -> Isn't your dog smart!"
+            },
+            {
+                id: 70, topic: 4, type: "Trắc nghiệm",
+                q: "_______ the fireworks last night spectacular!",
+                options: ["Isn't", "Wasn't", "Weren't", "Aren't"],
+                answer: 2,
+                exp: "'The fireworks' (số nhiều) + 'last night' (quá khứ) -> dùng 'Weren't'."
+            },
+            {
+                id: 71, topic: 4, type: "Trắc nghiệm",
+                q: "_______ this cake delicious! Did you bake it yourself?",
+                options: ["Aren't", "Isn't", "Doesn't", "Don't"],
+                answer: 1,
+                exp: "Đi với tính từ 'delicious' và chủ ngữ số ít 'this cake' ta dùng 'Isn't'."
+            },
+            {
+                id: 72, topic: 4, type: "Trắc nghiệm",
+                q: "_______ you lucky to win the first prize!",
+                options: ["Isn't", "Aren't", "Don't", "Wasn't"],
+                answer: 1,
+                exp: "Chủ ngữ 'you' luôn đi với động từ to be 'are' -> dạng phủ định là 'Aren't you lucky!'."
+            },
+            {
+                id: 73, topic: 4, type: "Tìm lỗi sai / Chọn câu đúng",
+                q: "Chọn câu cảm thán phủ định ĐÚNG ngữ pháp:",
+                options: [
+                    "Doesn't this dress pretty!",
+                    "Isn't this dress pretty!",
+                    "Aren't this dress pretty!",
+                    "Not is this dress pretty!"
+                ],
+                answer: 1,
+                exp: "'Pretty' là tính từ nên phải dùng động từ To be (Isn't), không dùng trợ động từ Doesn't."
+            },
+            {
+                id: 74, topic: 4, type: "Trắc nghiệm",
+                q: "_______ the mountains covered in snow majestic!",
+                options: ["Isn't", "Aren't", "Wasn't", "Don't"],
+                answer: 1,
+                exp: "Chủ ngữ chính là 'the mountains' (số nhiều) nên dùng 'Aren't'."
+            },
+            {
+                id: 75, topic: 4, type: "Trắc nghiệm",
+                q: "_______ it cold outside tonight!",
+                options: ["Aren't", "Isn't", "Don't", "Weren't"],
+                answer: 1,
+                exp: "Chủ ngữ giả 'it' đi với 'Isn't': Isn't it cold outside tonight! (Ngoài trời tối nay lạnh làm sao!)"
+            },
+            {
+                id: 76, topic: 4, type: "Trắc nghiệm",
+                q: "_______ his paintings creative!",
+                options: ["Isn't", "Aren't", "Wasn't", "Doesn't"],
+                answer: 1,
+                exp: "'His paintings' (những bức tranh của anh ấy) là số nhiều -> dùng 'Aren't'."
+            },
+            {
+                id: 77, topic: 4, type: "Viết lại câu",
+                q: "Câu nào đồng nghĩa với 'Aren't these shoes comfortable!'?",
+                options: [
+                    "These shoes are not comfortable at all!",
+                    "How comfortable these shoes are!",
+                    "What comfortable shoe it is!",
+                    "Are these shoes uncomfortable?"
+                ],
+                answer: 1,
+                exp: "'Aren't these shoes comfortable!' = 'How comfortable these shoes are!' (Đôi giày này êm ái làm sao!)."
+            },
+            {
+                id: 78, topic: 4, type: "Trắc nghiệm",
+                q: "_______ the baby adorable when he smiles!",
+                options: ["Aren't", "Isn't", "Don't", "Weren't"],
+                answer: 1,
+                exp: "'The baby' là danh từ số ít nên dùng 'Isn't'."
+            },
+            {
+                id: 79, topic: 4, type: "Trắc nghiệm",
+                q: "_______ those math exercises hard!",
+                options: ["Isn't", "Aren't", "Wasn't", "Doesn't"],
+                answer: 1,
+                exp: "'Those math exercises' là danh từ số nhiều -> dùng 'Aren't'."
+            },
+            {
+                id: 80, topic: 4, type: "Trắc nghiệm",
+                q: "_______ the sunset over the sea breathtaking!",
+                options: ["Aren't", "Isn't", "Weren't", "Don't"],
+                answer: 1,
+                exp: "'The sunset' (cảnh hoàng hôn) là danh từ số ít nên dùng 'Isn't'."
+            },
+
+            // ================= DẠNG 5: CÂU CẢM THÁN GIAO TIẾP (IDs 81 - 100) =================
+            {
+                id: 81, topic: 5, type: "Tình huống giao tiếp",
+                q: "Bạn của bạn đang buồn vì trượt bài kiểm tra. Bạn nói gì để động viên bạn ấy vui lên?",
+                options: ["Cheer up!", "It's risky!", "I did it!", "How lucky!"],
+                answer: 0,
+                exp: "'Cheer up!' có nghĩa là 'Vui lên đi nào!', dùng để an ủi, động viên người đang buồn."
+            },
+            {
+                id: 82, topic: 5, type: "Tình huống giao tiếp",
+                q: "Bạn của bạn đang do dự không dám đăng ký cuộc thi hát vì sợ. Bạn khích lệ bạn ấy:",
+                options: ["Calm down!", "It is over!", "Go for it!", "It's risky!"],
+                answer: 2,
+                exp: "'Go for it!' nghĩa là 'Cố lên / Cứ thử sức đi!', dùng để cổ vũ ai đó nắm lấy cơ hội."
+            },
+            {
+                id: 83, topic: 5, type: "Tình huống giao tiếp",
+                q: "Em trai bạn vừa hoàn thành xuất sắc bài thuyết trình. Bạn khen ngợi:",
+                options: ["Calm down!", "Good job! / Well done!", "It's risky!", "Cheer up!"],
+                answer: 1,
+                exp: "'Good job!' hoặc 'Well done!' nghĩa là 'Làm tốt lắm!', dùng để khen ngợi thành tích của người khác."
+            },
+            {
+                id: 84, topic: 5, type: "Tình huống giao tiếp",
+                q: "Một người bạn đang rất hoảng loạn và tức giận. Bạn khuyên bạn ấy bình tĩnh lại:",
+                options: ["Go for it!", "I did it!", "Calm down!", "How lucky!"],
+                answer: 2,
+                exp: "'Calm down!' nghĩa là 'Bình tĩnh nào!', dùng để trấn an người đang kích động hoặc lo lắng."
+            },
+            {
+                id: 85, topic: 5, type: "Tình huống giao tiếp",
+                q: "Sau nhiều tháng ôn luyện vất vả, bạn nhận được kết quả đỗ đại học và reo lên:",
+                options: ["I did it!", "It's risky!", "Cheer up!", "Calm down!"],
+                answer: 0,
+                exp: "'I did it!' nghĩa là 'Mình làm được rồi!', thể hiện niềm vui sướng khi tự mình đạt được mục tiêu."
+            },
+            {
+                id: 86, topic: 5, type: "Tình huống giao tiếp",
+                q: "Bạn tình cờ nhặt được tờ tiền hoặc trúng thưởng nhỏ và thốt lên:",
+                options: ["It is over!", "How lucky!", "Calm down!", "It's risky!"],
+                answer: 1,
+                exp: "'How lucky!' nghĩa là 'Thật là may mắn quá!'."
+            },
+            {
+                id: 87, topic: 5, type: "Tình huống giao tiếp",
+                q: "Bạn của bạn định đầu tư toàn bộ tiền tiết kiệm vào một dự án chưa rõ ràng. Bạn cảnh báo:",
+                options: ["Well done!", "It's risky!", "That is amazing!", "I did it!"],
+                answer: 1,
+                exp: "'It's risky!' nghĩa là 'Quá nhiều rủi ro đấy / Mạo hiểm quá!', dùng để nhắc nhở về sự nguy hiểm/rủi ro."
+            },
+            {
+                id: 88, topic: 5, type: "Tình huống giao tiếp",
+                q: "Kỳ thi căng thẳng cuối cùng cũng kết thúc, bạn thở phào nhẹ nhõm nói với bạn bè:",
+                options: ["Go for it!", "It is over!", "It's risky!", "How lucky!"],
+                answer: 1,
+                exp: "'It is over!' nghĩa là 'Mọi chuyện đã kết thúc / qua rồi!'."
+            },
+            {
+                id: 89, topic: 5, type: "Nghĩa của câu",
+                q: "Câu cảm thán 'Nothing could make me happier!' có nghĩa là gì?",
+                options: [
+                    "Tôi chẳng thấy vui chút nào!",
+                    "Không có điều gì làm tôi hạnh phúc hơn thế nữa!",
+                    "Đừng làm tôi buồn thêm nữa!",
+                    "Tôi không cần hạnh phúc!"
+                ],
+                answer: 1,
+                exp: "'Nothing could make me happier!' là cách diễn đạt cảm xúc hạnh phúc tột độ: 'Không có điều gì có thể làm tôi hạnh phúc hơn!'."
+            },
+            {
+                id: 90, topic: 5, type: "Tình huống giao tiếp",
+                q: "Khi nghe tin người thân vừa nhận được học bổng toàn phần, bạn bày tỏ sự vui mừng:",
+                options: ["That is amazing!", "Calm down!", "Cheer up!", "It's risky!"],
+                answer: 0,
+                exp: "'That is amazing!' nghĩa là 'Thật là bất ngờ / tuyệt vời!', dùng để bày tỏ sự ngạc nhiên vui sướng."
+            },
+            {
+                id: 91, topic: 5, type: "Hoàn thành câu",
+                q: "Điền từ còn thiếu vào câu động viên: '_______ up! Things will get better soon.'",
+                options: ["Go", "Cheer", "Calm", "Well"],
+                answer: 1,
+                exp: "Cụm động từ 'Cheer up!' nghĩa là 'Vui lên đi nào!'."
+            },
+            {
+                id: 92, topic: 5, type: "Hoàn thành câu",
+                q: "Điền từ còn thiếu: '_______ down! Take a deep breath and tell me what happened.'",
+                options: ["Cheer", "Go", "Calm", "Done"],
+                answer: 2,
+                exp: "'Calm down!' nghĩa là 'Bình tĩnh đi / Hạ hỏa nào!'."
+            },
+            {
+                id: 93, topic: 5, type: "Hoàn thành câu",
+                q: "Điền từ còn thiếu: 'Well _______! You got 10 out of 10 on the test.'",
+                options: ["did", "do", "done", "doing"],
+                answer: 2,
+                exp: "'Well done!' nghĩa là 'Làm tốt lắm!'"
+            },
+            {
+                id: 94, topic: 5, type: "Hoàn thành câu",
+                q: "Điền từ còn thiếu: 'That is really _______! I can't believe we won the championship.'",
+                options: ["risky", "awesome", "over", "calm"],
+                answer: 1,
+                exp: "'That is really awesome!' nghĩa là 'Quá tuyệt vời / Đỉnh thật đấy!'."
+            },
+            {
+                id: 95, topic: 5, type: "Phân loại chức năng",
+                q: "Câu nào sau đây thuộc nhóm câu ĐỘNG VIÊN / TRẤN AN người khác?",
+                options: [
+                    "I did it!",
+                    "How lucky!",
+                    "Go for it!",
+                    "That is really awesome!"
+                ],
+                answer: 2,
+                exp: "'Go for it!' (Cố lên!) dùng để động viên; 3 câu còn lại dùng để bày tỏ niềm vui/sự hài lòng của bản thân."
+            },
+            {
+                id: 96, topic: 5, type: "Phân loại chức năng",
+                q: "Câu nào sau đây dùng để thể hiện SỰ HÀI LÒNG / HẠNH PHÚC?",
+                options: [
+                    "Calm down!",
+                    "Cheer up!",
+                    "That is great!",
+                    "It's risky!"
+                ],
+                answer: 2,
+                exp: "'That is great!' (Thật là tuyệt!) thể hiện sự vui mừng, hài lòng."
+            },
+            {
+                id: 97, topic: 5, type: "Hoàn thành câu",
+                q: "Điền từ còn thiếu: 'Go _______ it! We all believe in you.'",
+                options: ["to", "for", "with", "at"],
+                answer: 1,
+                exp: "Thành ngữ giao tiếp 'Go for it!' = Cố lên / Tiến tới đi!"
+            },
+            {
+                id: 98, topic: 5, type: "Hoàn thành câu",
+                q: "Điền từ còn thiếu: 'Nothing could make me _______!'",
+                options: ["happy", "happier", "happiest", "happiness"],
+                answer: 1,
+                exp: "Cấu trúc so sánh hơn nhấn mạnh: 'Nothing could make me happier!' (Không gì có thể làm tôi hạnh phúc hơn!)."
+            },
+            {
+                id: 99, topic: 5, type: "Tình huống giao tiếp",
+                q: "Bạn vừa giải xong bài toán hóc búa nhất lớp và vui sướng nói:",
+                options: ["I did it!", "Cheer up!", "It's risky!", "Calm down!"],
+                answer: 0,
+                exp: "'I did it!' = Mình làm được rồi!"
+            },
+            {
+                id: 100, topic: 5, type: "Tình huống giao tiếp",
+                q: "Khi muốn khen đồng đội sau một trận đấu xuất sắc, bạn nói:",
+                options: ["It's risky!", "Good job!", "Calm down!", "It is over!"],
+                answer: 1,
+                exp: "'Good job!' = Làm tốt lắm!"
+            }
+        ];
+
+        // ==================== STATE MANAGEMENT & LOCALSTORAGE ====================
+        const STORAGE_KEY = 'exclamation_master_progress_v1';
+        const AI_QUESTIONS_STORAGE_KEY = 'exclamation_master_ai_questions_v1';
+
+        // Mảng lưu các câu hỏi AI đã được lưu vào ngân hàng (persistent)
+        let savedAiQuestions = [];
+
+        // Mảng tạm lưu bộ câu hỏi AI vừa mới tạo ở màn hình AI Generator
+        let lastGeneratedAiBatch = [];
+
+        // Trả về toàn bộ ngân hàng câu hỏi (100 câu gốc + các câu AI đã lưu)
+        function getAllQuestions() {
+            return [...QUESTION_BANK, ...savedAiQuestions];
+        }
+
+        // userProgress lưu trạng thái từng câu hỏi theo id:
+        // masteredIds: mảng id các câu đã trả lời đúng
+        // wrongIds: mảng id các câu đang bị sai (ưu tiên đưa vào bài luyện tiếp theo)
+        let userProgress = {
+            masteredIds: [],
+            wrongIds: []
+        };
+
+        // Trạng thái phiên làm bài hiện tại
+        let currentQuiz = {
+            mode: 'mixed', // 'topic' | 'mixed' | 'wrong_only' | 'ai_batch' | 'ai_only'
+            topicId: null,
+            questions: [],
+            currentIndex: 0,
+            score: 0,
+            answered: false,
+            results: [], // { question, userChoice, isCorrect, wasReview }
+            priorityCount: 0
+        };
+
+        // Load dữ liệu từ localStorage
+        function loadProgress() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    userProgress.masteredIds = Array.isArray(parsed.masteredIds) ? parsed.masteredIds : [];
+                    userProgress.wrongIds = Array.isArray(parsed.wrongIds) ? parsed.wrongIds : [];
+                }
+                const savedAi = localStorage.getItem(AI_QUESTIONS_STORAGE_KEY);
+                if (savedAi) {
+                    const parsedAi = JSON.parse(savedAi);
+                    savedAiQuestions = Array.isArray(parsedAi) ? parsedAi : [];
+                }
+            } catch (e) {
+                console.error("Không thể đọc localStorage:", e);
+            }
+            updateDashboardStats();
+        }
+
+        // Lưu dữ liệu vào localStorage
+        function saveProgress() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(userProgress));
+            } catch (e) {
+                console.error("Không thể lưu localStorage:", e);
+            }
+            updateDashboardStats();
+        }
+
+        // Lưu danh sách câu hỏi AI vào localStorage
+        function saveAiQuestionsToStorage() {
+            try {
+                localStorage.setItem(AI_QUESTIONS_STORAGE_KEY, JSON.stringify(savedAiQuestions));
+            } catch (e) {
+                console.error("Không thể lưu câu hỏi AI:", e);
+            }
+            updateDashboardStats();
+        }
+
+        // Cập nhật số liệu trên thanh Header và các thẻ chuyên đề
+        function updateDashboardStats() {
+            const totalBankCount = getAllQuestions().length;
+            const aiCount = savedAiQuestions.length;
+
+            document.getElementById('stat-mastered').textContent = userProgress.masteredIds.length;
+            document.getElementById('stat-total-bank').textContent = totalBankCount;
+            document.getElementById('header-total-q').textContent = totalBankCount;
+            document.getElementById('footer-total-q').textContent = totalBankCount;
+            document.getElementById('stat-wrong').textContent = userProgress.wrongIds.length;
+
+            // Cập nhật thông số AI trên tab và card quản lý
+            const aiBadge = document.getElementById('ai-bank-badge');
+            const aiSavedCountEl = document.getElementById('ai-saved-count');
+            const aiManageCard = document.getElementById('ai-management-card');
+            const aiManageTotal = document.getElementById('ai-manage-total');
+
+            if (aiSavedCountEl) aiSavedCountEl.textContent = aiCount;
+            if (aiManageTotal) aiManageTotal.textContent = aiCount;
+
+            if (aiCount > 0) {
+                if (aiBadge) {
+                    aiBadge.textContent = `+${aiCount}`;
+                    aiBadge.classList.remove('hidden');
+                }
+                if (aiManageCard) aiManageCard.classList.remove('hidden');
+            } else {
+                if (aiBadge) aiBadge.classList.add('hidden');
+                if (aiManageCard) aiManageCard.classList.add('hidden');
+            }
+
+            renderTopicCards();
+        }
+
+        // ==================== NAVIGATION ====================
+        function switchMainTab(tabName) {
+            // Ẩn tất cả các view
+            document.getElementById('view-theory').classList.add('hidden');
+            document.getElementById('view-topic').classList.add('hidden');
+            document.getElementById('view-quiz').classList.add('hidden');
+            document.getElementById('view-ai').classList.add('hidden');
+
+            // Reset style các nút tab
+            const tabBtns = document.querySelectorAll('.tab-btn');
+            tabBtns.forEach(btn => {
+                btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
+                btn.classList.add('bg-slate-100', 'text-slate-600', 'hover:bg-slate-200');
+            });
+
+            // Active tab được chọn
+            const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('bg-slate-100', 'text-slate-600', 'hover:bg-slate-200');
+                activeBtn.classList.add('bg-indigo-600', 'text-white', 'shadow-sm');
+            }
+
+            if (tabName === 'theory') {
+                document.getElementById('view-theory').classList.remove('hidden');
+            } else if (tabName === 'topic') {
+                renderTopicCards();
+                document.getElementById('view-topic').classList.remove('hidden');
+            } else if (tabName === 'mixed') {
+                startQuiz('mixed', null);
+            } else if (tabName === 'ai') {
+                document.getElementById('view-ai').classList.remove('hidden');
+            }
+        }
+
+        // Render danh sách 5 chuyên đề ở Tab 2
+        function renderTopicCards() {
+            const container = document.getElementById('topic-cards-container');
+            if (!container) return;
+
+            const allQuestions = getAllQuestions();
+
+            const colorMap = {
+                indigo: { bg: 'bg-indigo-50', text: 'text-indigo-600', border: 'border-indigo-200', btn: 'bg-indigo-600 hover:bg-indigo-700' },
+                amber: { bg: 'bg-amber-50', text: 'text-amber-600', border: 'border-amber-200', btn: 'bg-amber-600 hover:bg-amber-700' },
+                emerald: { bg: 'bg-emerald-50', text: 'text-emerald-600', border: 'border-emerald-200', btn: 'bg-emerald-600 hover:bg-emerald-700' },
+                rose: { bg: 'bg-rose-50', text: 'text-rose-600', border: 'border-rose-200', btn: 'bg-rose-600 hover:bg-rose-700' },
+                sky: { bg: 'bg-sky-50', text: 'text-sky-600', border: 'border-sky-200', btn: 'bg-sky-600 hover:bg-sky-700' }
+            };
+
+            container.innerHTML = TOPICS.map(topic => {
+                const topicQuestions = allQuestions.filter(q => q.topic === topic.id);
+                const masteredCount = topicQuestions.filter(q => userProgress.masteredIds.includes(q.id)).length;
+                const wrongCount = topicQuestions.filter(q => userProgress.wrongIds.includes(q.id)).length;
+                const aiInTopicCount = topicQuestions.filter(q => q.isAiGenerated).length;
+                const c = colorMap[topic.color];
+
+                return `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-3 gap-1.5 flex-wrap">
+                                <span class="text-xs font-extrabold uppercase px-2.5 py-1 rounded-lg ${c.bg} ${c.text}">${topic.code}</span>
+                                <div class="flex items-center gap-1.5">
+                                    ${aiInTopicCount > 0 ? `<span class="text-[11px] font-bold bg-violet-100 text-violet-700 px-2 py-0.5 rounded-full">✨ +${aiInTopicCount} AI</span>` : ''}
+                                    ${wrongCount > 0
+                                        ? `<span class="text-xs font-bold bg-rose-100 text-rose-700 px-2.5 py-1 rounded-full flex items-center gap-1"><i class="fa-solid fa-rotate-left"></i> ${wrongCount} câu sai</span>`
+                                        : `<span class="text-xs font-medium text-slate-400">${topicQuestions.length} câu hỏi</span>`
+                                    }
+                                </div>
+                            </div>
+                            <h3 class="text-lg font-bold text-slate-900 mb-1">${topic.title}</h3>
+                            <p class="text-xs text-slate-500 leading-relaxed mb-4">${topic.subtitle}</p>
+                        </div>
+
+                        <div class="space-y-3 pt-3 border-t border-slate-100">
+                            <div>
+                                <div class="flex justify-between text-xs font-semibold mb-1">
+                                    <span class="text-slate-500">Đã thuộc</span>
+                                    <span class="text-slate-700">${masteredCount} / ${topicQuestions.length}</span>
+                                </div>
+                                <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                                    <div class="bg-emerald-500 h-full rounded-full transition-all" style="width: ${(masteredCount / topicQuestions.length) * 100}%"></div>
+                                </div>
+                            </div>
+
+                            <button onclick="startQuiz('topic', ${topic.id})" class="w-full py-2.5 px-4 rounded-xl ${c.btn} text-white font-bold text-sm transition flex items-center justify-center gap-2 shadow-xs">
+                                <i class="fa-solid fa-play text-xs"></i>
+                                <span>Luyện 10 câu dạng này</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==================== THUẬT TOÁN CHỌN 10 CÂU (ƯU TIÊN CÂU SAI) ====================
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function buildQuizQuestions(mode, topicId) {
+            const allQuestions = getAllQuestions();
+
+            // Chế độ luyện trực tiếp bộ câu hỏi AI vừa tạo
+            if (mode === 'ai_batch') {
+                const batch = lastGeneratedAiBatch.map(q => ({
+                    ...q,
+                    isPriorityReview: userProgress.wrongIds.includes(q.id)
+                }));
+                const priorityCount = batch.filter(q => q.isPriorityReview).length;
+                return {
+                    questions: shuffleArray(batch),
+                    priorityCount
+                };
+            }
+
+            // 1. Lọc tập câu hỏi nguồn theo chế độ
+            let pool = allQuestions;
+            if (mode === 'topic' && topicId !== null) {
+                pool = allQuestions.filter(q => q.topic === topicId);
+            } else if (mode === 'wrong_only') {
+                pool = allQuestions.filter(q => userProgress.wrongIds.includes(q.id));
+                if (pool.length === 0) pool = allQuestions;
+            } else if (mode === 'ai_only') {
+                pool = savedAiQuestions.length > 0 ? savedAiQuestions : allQuestions;
+            }
+
+            // 2. Tách các câu ĐÃ TỪNG LÀM SAI thuộc phạm vi này
+            const wrongInPool = shuffleArray(pool.filter(q => userProgress.wrongIds.includes(q.id)));
+
+            // 3. Tách các câu CHƯA LÀM (chưa thuộc và chưa sai)
+            const unseenInPool = shuffleArray(pool.filter(q =>
+                !userProgress.wrongIds.includes(q.id) && !userProgress.masteredIds.includes(q.id)
+            ));
+
+            // 4. Tách các câu ĐÃ THUỘC (dùng để bù nếu chưa đủ 10 câu)
+            const masteredInPool = shuffleArray(pool.filter(q =>
+                userProgress.masteredIds.includes(q.id) && !userProgress.wrongIds.includes(q.id)
+            ));
+
+            // Ưu tiên: Câu sai -> Câu chưa làm -> Câu đã thuộc
+            const selected = [];
+            let priorityCount = 0;
+
+            for (const q of wrongInPool) {
+                if (selected.length < 10) {
+                    selected.push({ ...q, isPriorityReview: true });
+                    priorityCount++;
+                }
+            }
+            for (const q of unseenInPool) {
+                if (selected.length < 10) {
+                    selected.push({ ...q, isPriorityReview: false });
+                }
+            }
+            for (const q of masteredInPool) {
+                if (selected.length < 10) {
+                    selected.push({ ...q, isPriorityReview: false });
+                }
+            }
+
+            // Xáo trộn thứ tự xuất hiện trong lượt 10 câu để tự nhiên hơn
+            return {
+                questions: shuffleArray(selected),
+                priorityCount
+            };
+        }
+
+        // ==================== KHỞI TẠO & CHẠY BÀI LUYỆN ====================
+        function startQuiz(mode, topicId) {
+            const { questions, priorityCount } = buildQuizQuestions(mode, topicId);
+
+            currentQuiz = {
+                mode,
+                topicId,
+                questions,
+                currentIndex: 0,
+                score: 0,
+                answered: false,
+                results: [],
+                priorityCount
+            };
+
+            // Hiển thị view quiz
+            document.getElementById('view-theory').classList.add('hidden');
+            document.getElementById('view-topic').classList.add('hidden');
+            document.getElementById('view-ai').classList.add('hidden');
+            document.getElementById('view-quiz').classList.remove('hidden');
+
+            document.getElementById('quiz-question-card').classList.remove('hidden');
+            document.getElementById('quiz-summary-card').classList.add('hidden');
+
+            // Set tiêu đề bài luyện
+            if (mode === 'topic') {
+                const topicObj = TOPICS.find(t => t.id === topicId);
+                document.getElementById('quiz-mode-label').textContent = `Luyện theo chuyên đề • ${topicObj.code}`;
+                document.getElementById('quiz-title').textContent = topicObj.title;
+            } else if (mode === 'wrong_only') {
+                document.getElementById('quiz-mode-label').textContent = 'Chế độ ôn tập đặc biệt';
+                document.getElementById('quiz-title').textContent = 'Ôn tập các câu đã làm sai';
+            } else if (mode === 'ai_batch') {
+                const sampleTopic = questions[0]?.aiTopic || 'Chủ đề tùy chọn';
+                document.getElementById('quiz-mode-label').textContent = '✨ AI Generated Practice';
+                document.getElementById('quiz-title').textContent = `Chủ đề: ${sampleTopic}`;
+            } else if (mode === 'ai_only') {
+                document.getElementById('quiz-mode-label').textContent = '✨ Ngân hàng câu hỏi AI';
+                document.getElementById('quiz-title').textContent = 'Luyện tập các câu hỏi do AI biên soạn';
+            } else {
+                document.getElementById('quiz-mode-label').textContent = 'Luyện tập tổng hợp';
+                document.getElementById('quiz-title').textContent = 'Tổng hợp tất cả 5 dạng câu cảm thán';
+            }
+
+            document.getElementById('quiz-live-score').textContent = '0';
+            document.getElementById('quiz-total-q').textContent = questions.length;
+
+            const priorityEl = document.getElementById('quiz-priority-info');
+            if (priorityCount > 0) {
+                priorityEl.innerHTML = `<i class="fa-solid fa-rotate-left mr-1"></i>Có ${priorityCount} câu ôn lại từ lỗi sai trước`;
+            } else {
+                priorityEl.textContent = '';
+            }
+
+            renderCurrentQuestion();
+        }
+
+        function renderCurrentQuestion() {
+            const q = currentQuiz.questions[currentQuiz.currentIndex];
+            const total = currentQuiz.questions.length;
+            const num = currentQuiz.currentIndex + 1;
+
+            currentQuiz.answered = false;
+
+            // Update progress bar
+            document.getElementById('quiz-current-num').textContent = num;
+            document.getElementById('quiz-progress-bar').style.width = `${(num / total) * 100}%`;
+
+            // Badges
+            const topicObj = TOPICS.find(t => t.id === q.topic) || TOPICS[0];
+            document.getElementById('q-category-badge').textContent = `${topicObj.code}: ${topicObj.title}`;
+            document.getElementById('q-type-badge').textContent = q.type;
+
+            // AI Badge
+            const aiBadge = document.getElementById('q-ai-badge');
+            const aiTopicTag = document.getElementById('q-ai-topic-tag');
+            if (q.isAiGenerated) {
+                aiBadge.classList.remove('hidden');
+                aiTopicTag.textContent = q.aiTopic ? `• ${q.aiTopic}` : '';
+            } else {
+                aiBadge.classList.add('hidden');
+            }
+
+            const reviewBadge = document.getElementById('q-review-badge');
+            if (q.isPriorityReview) {
+                reviewBadge.classList.remove('hidden');
+            } else {
+                reviewBadge.classList.add('hidden');
+            }
+
+            // Question text
+            document.getElementById('q-prompt').textContent = `Câu ${num}: ${q.q}`;
+
+            // Render options
+            const letters = ['A', 'B', 'C', 'D'];
+            const optionsContainer = document.getElementById('q-options');
+            optionsContainer.innerHTML = q.options.map((opt, idx) => `
+                <button onclick="selectOption(${idx})" id="opt-btn-${idx}" class="w-full text-left p-4 rounded-xl border-2 border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 transition flex items-center gap-3.5 group cursor-pointer">
+                    <span id="opt-letter-${idx}" class="w-8 h-8 rounded-lg bg-slate-100 group-hover:bg-indigo-100 group-hover:text-indigo-700 text-slate-700 font-bold text-sm flex items-center justify-center flex-shrink-0 transition">
+                        ${letters[idx]}
+                    </span>
+                    <span class="font-medium text-slate-800 text-sm sm:text-base flex-grow">${opt}</span>
+                    <span id="opt-icon-${idx}" class="text-lg"></span>
+                </button>
+            `).join('');
+
+            // Hide feedback & next button
+            document.getElementById('q-feedback-box').classList.add('hidden');
+            document.getElementById('q-next-btn').classList.add('hidden');
+        }
+
+        function selectOption(selectedIndex) {
+            if (currentQuiz.answered) return;
+            currentQuiz.answered = true;
+
+            const q = currentQuiz.questions[currentQuiz.currentIndex];
+            const isCorrect = selectedIndex === q.answer;
+
+            // Cập nhật điểm số phiên hiện tại
+            if (isCorrect) {
+                currentQuiz.score++;
+                document.getElementById('quiz-live-score').textContent = currentQuiz.score;
+
+                // Cập nhật Spaced Repetition: Thêm vào mastered, xóa khỏi wrongIds
+                if (!userProgress.masteredIds.includes(q.id)) {
+                    userProgress.masteredIds.push(q.id);
+                }
+                userProgress.wrongIds = userProgress.wrongIds.filter(id => id !== q.id);
+            } else {
+                // Trả lời sai: Đưa vào danh sách ưu tiên ôn lại (wrongIds), gỡ khỏi masteredIds
+                if (!userProgress.wrongIds.includes(q.id)) {
+                    userProgress.wrongIds.push(q.id);
+                }
+                userProgress.masteredIds = userProgress.masteredIds.filter(id => id !== q.id);
+            }
+            saveProgress();
+
+            // Lưu kết quả câu này để xem lại cuối bài
+            currentQuiz.results.push({
+                question: q,
+                userChoice: selectedIndex,
+                isCorrect,
+                wasReview: q.isPriorityReview
+            });
+
+            // Style các nút đáp án
+            q.options.forEach((_, idx) => {
+                const btn = document.getElementById(`opt-btn-${idx}`);
+                const letter = document.getElementById(`opt-letter-${idx}`);
+                const icon = document.getElementById(`opt-icon-${idx}`);
+
+                btn.disabled = true;
+                btn.classList.remove('hover:border-indigo-400', 'hover:bg-indigo-50/40', 'cursor-pointer');
+
+                if (idx === q.answer) {
+                    btn.classList.remove('border-slate-200');
+                    btn.classList.add('border-emerald-500', 'bg-emerald-50/70');
+                    letter.classList.remove('bg-slate-100', 'text-slate-700');
+                    letter.classList.add('bg-emerald-600', 'text-white');
+                    icon.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-600"></i>';
+                } else if (idx === selectedIndex && !isCorrect) {
+                    btn.classList.remove('border-slate-200');
+                    btn.classList.add('border-rose-500', 'bg-rose-50/70');
+                    letter.classList.remove('bg-slate-100', 'text-slate-700');
+                    letter.classList.add('bg-rose-600', 'text-white');
+                    icon.innerHTML = '<i class="fa-solid fa-circle-xmark text-rose-600"></i>';
+                } else {
+                    btn.classList.add('opacity-60');
+                }
+            });
+
+            // Hiển thị khung giải thích chi tiết
+            const fbBox = document.getElementById('q-feedback-box');
+            const fbIcon = document.getElementById('q-feedback-icon');
+            const fbTitle = document.getElementById('q-feedback-title');
+            const fbExp = document.getElementById('q-feedback-explanation');
+
+            fbBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'bg-rose-50', 'border-rose-200');
+            fbIcon.classList.remove('bg-emerald-600', 'bg-rose-600');
+            fbTitle.classList.remove('text-emerald-800', 'text-rose-800');
+
+            if (isCorrect) {
+                fbBox.classList.add('bg-emerald-50', 'border-emerald-200');
+                fbIcon.classList.add('bg-emerald-600');
+                fbIcon.innerHTML = '<i class="fa-solid fa-check"></i>';
+                fbTitle.classList.add('text-emerald-800');
+                fbTitle.textContent = q.isPriorityReview
+                    ? 'Chính xác! Bạn đã khắc phục thành công câu từng sai này.'
+                    : 'Chính xác! Làm tốt lắm.';
+            } else {
+                fbBox.classList.add('bg-rose-50', 'border-rose-200');
+                fbIcon.classList.add('bg-rose-600');
+                fbIcon.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+                fbTitle.classList.add('text-rose-800');
+                fbTitle.textContent = 'Chưa chính xác! Câu này đã được lưu để ưu tiên ôn lại.';
+            }
+
+            fbExp.innerHTML = `<strong>Giải thích:</strong> ${q.exp}`;
+
+            // Hiện nút tiếp theo
+            const nextBtn = document.getElementById('q-next-btn');
+            const nextBtnText = document.getElementById('q-next-btn-text');
+            nextBtn.classList.remove('hidden');
+            if (currentQuiz.currentIndex === currentQuiz.questions.length - 1) {
+                nextBtnText.textContent = 'Xem kết quả tổng kết';
+            } else {
+                nextBtnText.textContent = 'Câu tiếp theo';
+            }
+        }
+
+        function nextQuestion() {
+            if (currentQuiz.currentIndex < currentQuiz.questions.length - 1) {
+                currentQuiz.currentIndex++;
+                renderCurrentQuestion();
+            } else {
+                showQuizSummary();
+            }
+        }
+
+        function showQuizSummary() {
+            document.getElementById('quiz-question-card').classList.add('hidden');
+            document.getElementById('quiz-summary-card').classList.remove('hidden');
+
+            const total = currentQuiz.questions.length;
+            const correct = currentQuiz.score;
+            const wrong = total - correct;
+            const percent = Math.round((correct / total) * 100);
+
+            document.getElementById('summary-correct').textContent = correct;
+            document.getElementById('summary-wrong').textContent = wrong;
+            document.getElementById('summary-percent').textContent = `${percent}%`;
+
+            const trophy = document.getElementById('summary-trophy');
+            const subtitle = document.getElementById('summary-subtitle');
+            if (percent >= 80) {
+                trophy.className = "w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto mb-3";
+                subtitle.textContent = "Xuất sắc! Bạn nắm rất vững cấu trúc câu cảm thán.";
+            } else if (percent >= 50) {
+                trophy.className = "w-16 h-16 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-3xl mx-auto mb-3";
+                subtitle.textContent = "Khá tốt! Hãy luyện thêm để khắc phục các câu sai nhé.";
+            } else {
+                trophy.className = "w-16 h-16 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-3xl mx-auto mb-3";
+                subtitle.textContent = "Đừng nản nhé! Xem lại lý thuyết và ôn các câu sai ở lượt tới.";
+            }
+
+            const spacedNote = document.getElementById('summary-spaced-note');
+            if (wrong > 0) {
+                spacedNote.innerHTML = `<i class="fa-solid fa-circle-info text-indigo-600 mr-1"></i> Hệ thống đã ghi nhớ <strong>${wrong} câu sai</strong> và sẽ ưu tiên đưa vào bài luyện tiếp theo.`;
+            } else {
+                spacedNote.innerHTML = `<i class="fa-solid fa-star text-amber-500 mr-1"></i> Tuyệt vời! Bạn không sai câu nào trong lượt này.`;
+            }
+
+            // Render review list
+            const letters = ['A', 'B', 'C', 'D'];
+            const reviewList = document.getElementById('summary-review-list');
+            reviewList.innerHTML = currentQuiz.results.map((item, i) => {
+                const q = item.question;
+                return `
+                    <div class="p-4 rounded-xl border ${item.isCorrect ? 'border-emerald-200 bg-emerald-50/40' : 'border-rose-200 bg-rose-50/40'}">
+                        <div class="flex items-start justify-between gap-2 mb-1.5">
+                            <span class="font-bold text-sm text-slate-900">Câu ${i + 1}: ${q.q}</span>
+                            <span class="text-xs font-bold px-2 py-0.5 rounded-full flex-shrink-0 ${item.isCorrect ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+                                ${item.isCorrect ? 'Đúng' : 'Sai'}
+                            </span>
+                        </div>
+                        <div class="text-xs space-y-1 text-slate-700">
+                            ${!item.isCorrect ? `<p class="text-rose-700"><strong>Bạn chọn:</strong> ${letters[item.userChoice]}. ${q.options[item.userChoice]}</p>` : ''}
+                            <p class="text-emerald-700"><strong>Đáp án đúng:</strong> ${letters[q.answer]}. ${q.options[q.answer]}</p>
+                            <p class="text-slate-600 pt-1 border-t border-slate-200/60 mt-1">${q.exp}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function retryCurrentQuiz() {
+            startQuiz(currentQuiz.mode, currentQuiz.topicId);
+        }
+
+        function exitQuiz() {
+            switchMainTab('topic');
+        }
+
+        // ==================== MODALS: WRONG LIST & RESET ====================
+        function openWrongListModal() {
+            const modal = document.getElementById('wrong-list-modal');
+            const body = document.getElementById('wrong-list-body');
+            const practiceBtn = document.getElementById('practice-wrong-btn');
+
+            const wrongQuestions = getAllQuestions().filter(q => userProgress.wrongIds.includes(q.id));
+
+            if (wrongQuestions.length === 0) {
+                practiceBtn.classList.add('hidden');
+                body.innerHTML = `
+                    <div class="text-center py-10">
+                        <div class="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl mx-auto mb-3">
+                            <i class="fa-solid fa-check-double"></i>
+                        </div>
+                        <h4 class="font-bold text-slate-800">Không có câu sai nào cần ôn lại!</h4>
+                        <p class="text-xs text-slate-500 mt-1">Bạn đang làm rất tốt. Hãy tiếp tục chinh phục ngân hàng câu hỏi nhé.</p>
+                    </div>
+                `;
+            } else {
+                practiceBtn.classList.remove('hidden');
+                const letters = ['A', 'B', 'C', 'D'];
+                body.innerHTML = wrongQuestions.map((q, idx) => {
+                    const topicObj = TOPICS.find(t => t.id === q.topic) || TOPICS[0];
+                    return `
+                        <div class="p-4 rounded-xl border border-rose-200 bg-rose-50/30">
+                            <div class="flex items-center justify-between mb-1 gap-2 flex-wrap">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-xs font-bold text-indigo-600">${topicObj.code} • ${topicObj.title}</span>
+                                    ${q.isAiGenerated ? `<span class="text-[11px] font-bold bg-violet-100 text-violet-700 px-2 py-0.5 rounded-full">✨ AI • ${q.aiTopic || ''}</span>` : ''}
+                                </div>
+                                <span class="text-xs text-slate-400">#${q.id}</span>
+                            </div>
+                            <p class="font-bold text-sm text-slate-900 mb-1.5">${idx + 1}. ${q.q}</p>
+                            <p class="text-xs text-emerald-700 font-semibold mb-1">Đáp án đúng: ${letters[q.answer]}. ${q.options[q.answer]}</p>
+                            <p class="text-xs text-slate-600">${q.exp}</p>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeWrongListModal() {
+            document.getElementById('wrong-list-modal').classList.add('hidden');
+        }
+
+        function startWrongOnlyQuiz() {
+            closeWrongListModal();
+            startQuiz('wrong_only', null);
+        }
+
+        function openResetModal() {
+            document.getElementById('reset-modal').classList.remove('hidden');
+        }
+
+        function closeResetModal() {
+            document.getElementById('reset-modal').classList.add('hidden');
+        }
+
+        function confirmResetProgress() {
+            userProgress = {
+                masteredIds: [],
+                wrongIds: []
+            };
+            saveProgress();
+            closeResetModal();
+            switchMainTab('theory');
+        }
+
+        // ==================== AI QUESTION GENERATOR (GEMINI API) ====================
+        function setAiTopic(topicText) {
+            const input = document.getElementById('ai-topic-input');
+            input.value = topicText;
+            input.focus();
+        }
+
+        function showAiError(message) {
+            const box = document.getElementById('ai-error-box');
+            const text = document.getElementById('ai-error-text');
+            text.textContent = message;
+            box.classList.remove('hidden');
+        }
+
+        function hideAiError() {
+            document.getElementById('ai-error-box').classList.add('hidden');
+        }
+
+        // Gọi Gemini API với Exponential Backoff
+        async function fetchGeminiWithBackoff(url, payload, maxRetries = 3) {
+            let delay = 1000;
+            for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        if ((response.status === 429 || response.status >= 500) && attempt < maxRetries) {
+                            await new Promise(resolve => setTimeout(resolve, delay));
+                            delay *= 2;
+                            continue;
+                        }
+                        throw new Error(`HTTP Error ${response.status}`);
+                    }
+                    return await response.json();
+                } catch (err) {
+                    if (attempt === maxRetries) throw err;
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        async function generateAiQuestions() {
+            hideAiError();
+            const topicInput = document.getElementById('ai-topic-input').value.trim();
+            const categoryVal = parseInt(document.getElementById('ai-category-select').value, 10);
+            const countVal = parseInt(document.getElementById('ai-count-select').value, 10);
+
+            if (!topicInput) {
+                showAiError("Vui lòng nhập chủ đề bạn muốn luyện tập (hoặc chọn nhanh một gợi ý bên dưới).");
+                document.getElementById('ai-topic-input').focus();
+                return;
+            }
+
+            // UI Loading state
+            const btn = document.getElementById('ai-generate-btn');
+            const btnIcon = document.getElementById('ai-btn-icon');
+            const btnText = document.getElementById('ai-btn-text');
+            const loadingHint = document.getElementById('ai-loading-hint');
+
+            btn.disabled = true;
+            btnIcon.className = "fa-solid fa-spinner fa-spin";
+            btnText.textContent = "Đang tạo câu hỏi...";
+            loadingHint.classList.remove('hidden');
+
+            const categoryDescriptions = {
+                0: "Phân bổ đa dạng cả 5 nhóm cấu trúc câu cảm thán tiếng Anh (1: What + a/an + adj + N, 2: How + adj/adv + S + V, 3: So + adj/adv & Such + (a/an) + adj + N, 4: Câu cảm thán phủ định Isn't/Aren't + S + Adj!, 5: Câu cảm thán giao tiếp động viên/vui mừng).",
+                1: "Chỉ tập trung vào Dạng 1: Câu cảm thán với WHAT (phân biệt danh từ đếm được số ít có a/an, số nhiều không a/an, danh từ không đếm được và cấu trúc mở rộng What + (a/an) + adj + N + S + V!).",
+                2: "Chỉ tập trung vào Dạng 2: Câu cảm thán với HOW (How + adj/adv + S + V/be! Phân biệt tính từ đi với to be/linking verb và trạng từ đi với động từ thường).",
+                3: "Chỉ tập trung vào Dạng 3: Cấu trúc SO và SUCH (S + V + so + adj/adv! và S + V + such + (a/an) + adj + N!).",
+                4: "Chỉ tập trung vào Dạng 4: Câu cảm thán Phủ định (Isn't / Aren't / Wasn't / Weren't + S + Adj! mang ý nghĩa khẳng định).",
+                5: "Chỉ tập trung vào Dạng 5: Các mẫu câu cảm thán giao tiếp thông dụng (động viên, trấn an như Cheer up!, Go for it!, Calm down!, Well done! hoặc vui mừng như How lucky!, I did it!, That is amazing!)."
+            };
+
+            const systemPrompt = `Bạn là giáo viên tiếng Anh chuyên luyện ngữ pháp và giao tiếp cho học sinh Việt Nam.
+Nhiệm vụ: Tạo chính xác ${countVal} câu hỏi trắc nghiệm khách quan (4 lựa chọn A, B, C, D, chỉ có 1 đáp án đúng duy nhất) về chủ đề CÂU CẢM THÁN TIẾNG ANH (Exclamation sentences) gắn liền với bối cảnh/từ vựng của chủ đề người dùng yêu cầu.
+Yêu cầu chuyên môn:
+- ${categoryDescriptions[categoryVal]}
+- Mỗi câu hỏi phải rõ ràng, tự nhiên, không mơ hồ giữa 2 đáp án.
+- Trường 'category' phải là số nguyên từ 1 đến 5 tương ứng với 5 dạng cấu trúc (1: What, 2: How, 3: So/Such, 4: Phủ định, 5: Giao tiếp).
+- Trường 'answer' là chỉ số nguyên 0, 1, 2 hoặc 3 tương ứng vị trí đáp án đúng trong mảng 'options'.
+- Trường 'explanation' giải thích ngắn gọn, dễ hiểu bằng tiếng Việt lý do chọn đáp án đúng và nhắc lại công thức áp dụng.`;
+
+            const userQuery = `Hãy tạo ${countVal} câu hỏi trắc nghiệm luyện câu cảm thán tiếng Anh xoay quanh chủ đề: "${topicInput}".`;
+
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                category: { type: "INTEGER" },
+                                topic: { type: "STRING" },
+                                question: { type: "STRING" },
+                                options: {
+                                    type: "ARRAY",
+                                    items: { type: "STRING" }
+                                },
+                                answer: { type: "INTEGER" },
+                                explanation: { type: "STRING" }
+                            },
+                            required: ["category", "topic", "question", "options", "answer", "explanation"]
+                        }
+                    }
+                }
+            };
+
+            try {
+                const result = await fetchGeminiWithBackoff(apiUrl, payload);
+                const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                if (!rawText) {
+                    throw new Error("Không nhận được dữ liệu phản hồi từ AI.");
+                }
+
+                const parsedList = JSON.parse(rawText);
+                if (!Array.isArray(parsedList) || parsedList.length === 0) {
+                    throw new Error("Dữ liệu câu hỏi AI trả về không hợp lệ.");
+                }
+
+                // Chuẩn hóa dữ liệu sang định dạng của ngân hàng câu hỏi
+                const baseTimestamp = Date.now();
+                lastGeneratedAiBatch = parsedList.map((item, idx) => {
+                    const catId = (item.category >= 1 && item.category <= 5) ? item.category : (categoryVal || 1);
+                    const safeOptions = Array.isArray(item.options) && item.options.length === 4
+                        ? item.options
+                        : ["What a", "What an", "How", "So"];
+                    const safeAnswer = (typeof item.answer === 'number' && item.answer >= 0 && item.answer <= 3)
+                        ? item.answer
+                        : 0;
+
+                    return {
+                        id: `ai_${baseTimestamp}_${idx}`,
+                        topic: catId,
+                        type: "✨ AI Generated",
+                        q: item.question,
+                        options: safeOptions,
+                        answer: safeAnswer,
+                        exp: item.explanation,
+                        isAiGenerated: true,
+                        aiTopic: item.topic || topicInput
+                    };
+                });
+
+                renderAiGeneratedPreview(topicInput);
+            } catch (error) {
+                console.error("AI Generation Error:", error);
+                showAiError("Có lỗi xảy ra khi tạo câu hỏi với AI. Vui lòng kiểm tra kết nối mạng và thử lại sau giây lát.");
+            } finally {
+                btn.disabled = false;
+                btnIcon.className = "fa-solid fa-wand-magic-sparkles";
+                btnText.textContent = "✨ Tạo câu hỏi với AI";
+                loadingHint.classList.add('hidden');
+            }
+        }
+
+        function renderAiGeneratedPreview(topicLabel) {
+            const container = document.getElementById('ai-result-container');
+            const previewList = document.getElementById('ai-preview-list');
+            const countEl = document.getElementById('ai-result-count');
+            const topicBadge = document.getElementById('ai-result-topic-badge');
+            const saveBtn = document.getElementById('ai-save-bank-btn');
+
+            countEl.textContent = lastGeneratedAiBatch.length;
+            topicBadge.textContent = `Chủ đề: ${topicLabel}`;
+
+            // Reset trạng thái nút Lưu vào ngân hàng
+            saveBtn.disabled = false;
+            saveBtn.className = "px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition flex items-center gap-2 cursor-pointer";
+            saveBtn.innerHTML = `<i class="fa-solid fa-floppy-disk"></i><span>Lưu vào Ngân hàng câu hỏi</span>`;
+
+            const letters = ['A', 'B', 'C', 'D'];
+            previewList.innerHTML = lastGeneratedAiBatch.map((q, idx) => {
+                const topicObj = TOPICS.find(t => t.id === q.topic) || TOPICS[0];
+                return `
+                    <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-white transition">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-bold bg-indigo-100 text-indigo-700 px-2.5 py-0.5 rounded-lg">${topicObj.code}: ${topicObj.title}</span>
+                                <span class="text-xs font-bold bg-violet-100 text-violet-700 px-2.5 py-0.5 rounded-full">✨ ${q.aiTopic}</span>
+                            </div>
+                            <span class="text-xs font-semibold text-slate-400">Câu ${idx + 1}</span>
+                        </div>
+                        <p class="font-bold text-sm sm:text-base text-slate-900 mb-2.5">${q.q}</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-2.5 text-xs sm:text-sm">
+                            ${q.options.map((opt, optIdx) => `
+                                <div class="px-3 py-2 rounded-lg border ${optIdx === q.answer ? 'border-emerald-300 bg-emerald-50 text-emerald-800 font-bold' : 'border-slate-200 bg-white text-slate-600'}">
+                                    <span class="mr-1.5 font-extrabold">${letters[optIdx]}.</span>${opt}
+                                    ${optIdx === q.answer ? '<i class="fa-solid fa-check text-emerald-600 ml-1.5"></i>' : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                        <p class="text-xs text-slate-600 bg-white p-2.5 rounded-lg border border-slate-100">
+                            <strong class="text-indigo-700">Giải thích:</strong> ${q.exp}
+                        </p>
+                    </div>
+                `;
+            }).join('');
+
+            container.classList.remove('hidden');
+            container.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function practiceGeneratedAiBatch() {
+            if (lastGeneratedAiBatch.length === 0) return;
+            startQuiz('ai_batch', null);
+        }
+
+        function saveGeneratedBatchToBank() {
+            if (lastGeneratedAiBatch.length === 0) return;
+
+            const existingIds = new Set(savedAiQuestions.map(q => q.id));
+            let addedCount = 0;
+
+            for (const q of lastGeneratedAiBatch) {
+                if (!existingIds.has(q.id)) {
+                    savedAiQuestions.push(q);
+                    addedCount++;
+                }
+            }
+
+            saveAiQuestionsToStorage();
+
+            const saveBtn = document.getElementById('ai-save-bank-btn');
+            saveBtn.disabled = true;
+            saveBtn.className = "px-5 py-2.5 rounded-xl bg-slate-200 text-slate-700 font-bold text-sm flex items-center gap-2 cursor-default";
+            saveBtn.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600"></i><span>Đã lưu ${addedCount} câu vào Ngân hàng!</span>`;
+        }
+
+        function openClearAiModal() {
+            document.getElementById('clear-ai-modal').classList.remove('hidden');
+        }
+
+        function closeClearAiModal() {
+            document.getElementById('clear-ai-modal').classList.add('hidden');
+        }
+
+        function confirmClearAiQuestions() {
+            const aiIdSet = new Set(savedAiQuestions.map(q => q.id));
+            savedAiQuestions = [];
+            // Lọc bỏ các ID câu hỏi AI khỏi tiến độ
+            userProgress.masteredIds = userProgress.masteredIds.filter(id => !aiIdSet.has(id));
+            userProgress.wrongIds = userProgress.wrongIds.filter(id => !aiIdSet.has(id));
+
+            saveAiQuestionsToStorage();
+            saveProgress();
+            closeClearAiModal();
+        }
+
+        // Khởi chạy ứng dụng khi tải trang
+        window.addEventListener('DOMContentLoaded', () => {
+            loadProgress();
+            renderTopicCards();
+        });
+    </script>
+</body>
+</html>
