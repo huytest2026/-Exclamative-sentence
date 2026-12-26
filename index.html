@@ -954,7 +954,23 @@
                 <input type="file" id="cp6-file" accept=".pdf,.docx" multiple class="block w-full text-sm border border-slate-300 rounded-xl p-2">
                 <button id="cp6-btn" onclick="cp6Generate()" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm">✨ Tạo đề trắc nghiệm</button>
                 <p id="cp6-msg" class="text-sm font-semibold whitespace-pre-line" role="status"></p>
-                <div id="cp6-list" class="space-y-2"></div>
+                <div class="border-t border-slate-200 pt-3 space-y-2">
+                    <h3 class="font-extrabold">AI tự tạo đề mới theo mẫu</h3>
+                    <select id="cp6-tpl" class="w-full border border-slate-300 rounded-xl p-2 text-sm"></select>
+                    <input id="cp6-topic" class="w-full border border-slate-300 rounded-xl p-2 text-sm" placeholder="Chủ đề / yêu cầu thêm (không bắt buộc)">
+                    <label class="text-sm">Số đề: <select id="cp6-qty" class="border border-slate-300 rounded-lg p-1"><option>1</option><option>2</option><option>3</option></select></label>
+                    <button id="cp6-new" onclick="cp6Create()" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">✨ AI tạo đề</button>
+                </div>
+                <div class="border-t border-slate-200 pt-3 space-y-2">
+                    <h3 class="font-extrabold">Thí sinh chọn mã đề</h3>
+                    <div class="flex flex-wrap gap-2">
+                        <input id="cp6-code" class="border border-slate-300 rounded-xl p-2 text-sm" placeholder="Nhập mã đề, ví dụ 1234">
+                        <button onclick="cp6Find()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-bold text-sm">Vào làm bài</button>
+                        <button onclick="cp6Export()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-sm">Xuất kho đề</button>
+                        <label class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-sm">Nhập kho đề<input type="file" accept=".json" class="hidden" onchange="cp6Import(this)"></label>
+                    </div>
+                    <div id="cp6-list" class="space-y-2"></div>
+                </div>
             </div>
             <div id="cp6-exam" class="space-y-5"></div>
         </div>
@@ -3117,7 +3133,7 @@ Không ghi chữ A., B. ở đầu phương án.`;
             throw new Error('Chỉ hỗ trợ file .pdf hoặc .docx. File .doc cũ hãy lưu lại thành .docx.');
         }
 
-        async function askGemini(part) {
+        async function askGemini(part, prompt = PROMPT) {
             const apiKey = getEffectiveApiKey();
             let lastError = '';
             for (const model of (await getGeminiCandidateModels(apiKey)).slice(0, 4)) {
@@ -3125,7 +3141,7 @@ Không ghi chữ A., B. ở đầu phương án.`;
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        contents: [{ parts: [part, { text: PROMPT }] }],
+                        contents: [{ parts: [part, { text: prompt }] }],
                         generationConfig: { responseMimeType: 'application/json', temperature: 0.1 }
                     })
                 });
@@ -3153,15 +3169,20 @@ Không ghi chữ A., B. ở đầu phương án.`;
         function renderList() {
             $('cp6-list').innerHTML = exams.map((e, i) => `
                 <div class="flex gap-2 items-center">
-                    <button onclick="cp6Open(${i})" class="flex-1 text-left text-sm font-bold p-2.5 rounded-lg bg-slate-100 hover:bg-indigo-50">${fmt(e.title)}</button>
+                    <button onclick="cp6Open(${i})" class="flex-1 text-left text-sm font-bold p-2.5 rounded-lg bg-slate-100 hover:bg-indigo-50">Mã ${e.code} · ${fmt(e.title)}</button>
                     <button onclick="cp6Delete(${i})" class="p-2.5 rounded-lg bg-rose-50 text-rose-700 text-sm" aria-label="Xóa đề">✕</button>
                 </div>`).join('');
+            fillTemplates();
         }
 
         function render() {
             let n = 0;
             $('cp6-exam').innerHTML = !exam ? '' : `
-                <h3 class="text-lg font-extrabold text-center">${fmt(exam.title)}</h3>
+                <h3 class="text-lg font-extrabold text-center">${fmt(exam.title)} (Mã đề ${exam.code})</h3>
+                <div class="flex flex-wrap gap-2 justify-center">
+                    <button onclick="cp6Print(false)" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-sm">🖨 In đề</button>
+                    <button onclick="cp6Print(true)" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-sm">🖨 In đáp án</button>
+                </div>
                 ${exam.sections.map(sec => `
                     <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
                         <h4 class="font-extrabold text-indigo-900">${fmt(sec.heading)}</h4>
@@ -3254,7 +3275,8 @@ Không ghi chữ A., B. ở đầu phương án.`;
                     const data = await askGemini(await readFile(file));
                     data.title = file.name.replace(/\.(pdf|docx)$/i, '').replace(/_/g, ' ');
                     exams.unshift(data);
-                    exams = exams.slice(0, 10);
+                    data.code = newCode();
+                    exams = exams.slice(0, 30);
                     const saved = save();
                     renderList();
                     cp6Open(0);
@@ -3268,6 +3290,115 @@ Không ghi chữ A., B. ở đầu phương án.`;
             }
             msg(report.join('\n'), report.some(r => r.startsWith('✗')) ? 'text-rose-600' : 'text-emerald-700');
             $('cp6-btn').disabled = false;
+        };
+
+        // ----- Mã đề, tạo đề theo mẫu, chọn đề, in đề -----
+        const newCode = () => {
+            let c;
+            do { c = String(Math.floor(1000 + Math.random() * 9000)); } while (exams.some(e => e.code === c));
+            return c;
+        };
+        exams.forEach(e => { if (!e.code) e.code = newCode(); });
+        save();
+
+        const STANDARD = `Đề vào lớp 6 chất lượng cao, đúng 50 câu, đánh số 1-50:
+I. Circle the word which has the underlined part pronounced differently from the others. (câu 1-5)
+II. Circle the word or phrase that best completes the sentence. (câu 6-20)
+III. Put the verbs in brackets into correct tense or form. (câu 21-25)
+IV. Match the questions in column A with the answers in column B. (câu 26-30)
+V. Fill in the blank with ONE suitable word. (câu 31-35)
+VI. Use the following given words to make a complete sentence. (câu 36-40)
+VII. Rewrite the following sentences without changing the meaning, using the words given. (câu 41-45)
+VIII. Read the passage and answer the questions. (câu 46-50)`;
+
+        function fillTemplates() {
+            $('cp6-tpl').innerHTML = '<option value="">Mẫu chuẩn 50 câu</option>'
+                + exams.map(e => `<option value="${e.code}">Theo mẫu mã ${e.code}: ${fmt(e.title)}</option>`).join('');
+        }
+
+        window.cp6Create = async () => {
+            if (!getEffectiveApiKey()) { openApiKeyModal(); return msg('Hãy cài Gemini API Key trước.', 'text-rose-600'); }
+            const tpl = exams.find(e => e.code === $('cp6-tpl').value);
+            const sample = tpl ? 'ĐỀ MẪU (JSON):\n' + JSON.stringify(tpl.sections) : 'CẤU TRÚC MẪU:\n' + STANDARD;
+            const topic = $('cp6-topic').value.trim();
+            const qty = Number($('cp6-qty').value);
+            const report = [], used = [];
+            $('cp6-new').disabled = true;
+            for (let k = 1; k <= qty; k++) {
+                msg([...report, `AI đang soạn đề ${k}/${qty}, có thể mất 1–3 phút…`].join('\n'));
+                const prompt = `Soạn MỘT đề thi tiếng Anh trắc nghiệm HOÀN TOÀN MỚI cho học sinh thi vào lớp 6, theo mẫu trên: cùng các mục, cùng tiêu đề mục (nguyên văn), cùng số câu, cùng dạng bài và độ khó. Viết câu và bài đọc mới, không chép lại mẫu.
+Mọi câu có 4 phương án và đúng 1 đáp án (câu nối: các phương án là câu trả lời cột B). Câu phát âm gạch chân bằng <u></u>. Câu viết lại, sắp xếp: phương án là câu hoàn chỉnh. Bài đọc đặt trong "passage". Phân bố đáp án đều giữa A, B, C, D. Tự kiểm tra lại đáp án.
+Yêu cầu thêm: ${topic || 'không có'}. Không trùng các câu đã soạn: ${used.join(' | ') || 'không có'}.
+"answer" là chỉ số đáp án đúng bắt đầu từ 0, "explain" bằng tiếng Việt.
+Chỉ trả về JSON: {"title":"","sections":[{"heading":"","passage":"","questions":[{"number":"","q":"","options":["..."],"answer":0,"explain":""}]}]}`;
+                try {
+                    const data = await askGemini({ text: sample }, prompt);
+                    const qs = data.sections.flatMap(x => x.questions || []);
+                    const bad = qs.filter(q => q.options?.length && !(q.answer >= 0 && q.answer < q.options.length));
+                    if (!qs.length || bad.length) throw new Error('Đề AI trả về bị lỗi đáp án, hãy tạo lại.');
+                    data.code = newCode();
+                    data.title = 'Đề AI' + (topic ? ' - ' + topic : '');
+                    exams.unshift(data);
+                    exams = exams.slice(0, 30);
+                    const saved = save();
+                    used.push(...qs.map(q => q.q).filter(Boolean).slice(0, 15));
+                    renderList();
+                    cp6Open(0);
+                    report.push(`✓ Mã đề ${data.code}: ${qs.length} câu.` + (saved ? '' : ' Bộ nhớ đầy nên chưa lưu được.'));
+                } catch (e) {
+                    report.push(`✗ Đề ${k}: ${e.message}`);
+                }
+            }
+            msg(report.join('\n'), report.some(r => r.startsWith('✗')) ? 'text-rose-600' : 'text-emerald-700');
+            $('cp6-new').disabled = false;
+        };
+
+        window.cp6Find = () => {
+            const i = exams.findIndex(e => e.code === $('cp6-code').value.trim());
+            if (i < 0) return msg('Không tìm thấy mã đề này trên máy.', 'text-rose-600');
+            cp6Open(i);
+            $('cp6-exam').scrollIntoView({ behavior: 'smooth' });
+        };
+
+        window.cp6Export = () => {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([JSON.stringify(exams)], { type: 'application/json' }));
+            a.download = 'kho-de-cp6.json';
+            a.click();
+        };
+
+        window.cp6Import = async input => {
+            try {
+                const list = JSON.parse(await input.files[0].text());
+                const add = list.filter(e => /^\d{4}$/.test(e.code) && Array.isArray(e.sections) && !exams.some(x => x.code === e.code));
+                exams = [...add, ...exams].slice(0, 30);
+                const saved = save();
+                renderList();
+                msg(`Đã nhập ${add.length} đề.` + (saved ? '' : ' Bộ nhớ đầy nên chưa lưu được.'), 'text-emerald-700');
+            } catch (_) {
+                msg('File kho đề không hợp lệ.', 'text-rose-600');
+            }
+            input.value = '';
+        };
+
+        window.cp6Print = withKey => {
+            const w = window.open('', '_blank');
+            if (!w) return msg('Trình duyệt đang chặn cửa sổ in. Hãy cho phép pop-up.', 'text-rose-600');
+            const body = withKey
+                ? '<p>' + questions().filter(q => q.options?.length).map(q => `<b>${fmt(q.number)}.</b> ${'ABCDEFGH'[q.answer]}`).join(' &nbsp; ') + '</p>'
+                : '<p>Họ tên: ........................................ Lớp: ............ Điểm: ............</p>'
+                  + exam.sections.map(sec => `<h3>${fmt(sec.heading)}</h3>${sec.passage ? `<p>${fmt(sec.passage)}</p>` : ''}`
+                    + (sec.questions || []).map(q => `<div class="q"><p><b>${fmt(q.number)}.</b> ${fmt(q.q)}</p>`
+                        + (q.options?.length
+                            ? `<div class="o">${q.options.map((o, i) => `<span>${'ABCDEFGH'[i]}. ${fmt(o)}</span>`).join('')}</div>`
+                            : '<p>................................................................................</p>')
+                        + '</div>').join('')).join('');
+            w.document.write(`<!DOCTYPE html><meta charset="utf-8"><title>Ma de ${exam.code}</title>
+<style>body{font:13pt/1.4 "Times New Roman",serif;margin:15mm}h2{text-align:center}h3{font-size:13pt}p{margin:4px 0}.q{break-inside:avoid;margin-bottom:6px}.o{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px;padding-left:16px}</style>
+<h2>${withKey ? 'ĐÁP ÁN' : 'ĐỀ TA CHINH PHỤC 6'} - Mã đề ${exam.code}</h2>${body}`);
+            w.document.close();
+            w.focus();
+            setTimeout(() => w.print(), 300);
         };
 
         renderList();
