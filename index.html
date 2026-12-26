@@ -66,12 +66,6 @@
         .word-tile:active {
             transform: scale(0.95);
         }
-        #reading-lookup-popover {
-            position: fixed;
-            z-index: 60;
-            width: 320px;
-            max-width: calc(100vw - 24px);
-        }
     </style>
 </head>
 <body class="text-slate-800 min-h-screen flex flex-col">
@@ -488,41 +482,7 @@
                     </div>
 
                     <!-- Passage Text -->
-                    <div class="relative">
-                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                            <span class="text-xs font-semibold text-sky-700 bg-sky-50 border border-sky-200 px-2.5 py-1 rounded-lg">
-                                <i class="fa-solid fa-highlighter mr-1"></i>Mẹo: Bôi đen 1 từ tiếng Anh trong đoạn văn để tự động tra nghĩa, IPA & loại từ
-                            </span>
-                        </div>
-                        <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-5 text-slate-800 text-base sm:text-lg leading-relaxed font-medium select-text" id="read-ws-passage">
-                        </div>
-                    </div>
-
-                    <!-- Floating Dictionary Popover -->
-                    <div id="reading-lookup-popover" class="hidden bg-white rounded-2xl border border-slate-200 shadow-2xl p-4 space-y-2.5 fade-in">
-                        <div class="flex items-start justify-between gap-2">
-                            <div>
-                                <div class="flex items-center gap-2 flex-wrap">
-                                    <span id="lookup-word" class="text-lg font-extrabold text-slate-900">word</span>
-                                    <span id="lookup-pos" class="text-[11px] font-bold uppercase px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">n/v</span>
-                                </div>
-                                <div id="lookup-ipa" class="text-xs font-mono text-emerald-700 mt-0.5">/.../</div>
-                            </div>
-                            <div class="flex items-center gap-1">
-                                <button type="button" id="lookup-audio-btn" onclick="playLookupPronunciation()" class="w-8 h-8 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 flex items-center justify-center transition" title="Nghe phát âm">
-                                    <i class="fa-solid fa-volume-high text-xs"></i>
-                                </button>
-                                <button type="button" onclick="hideReadingLookupPopover()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-700 flex items-center justify-center transition" title="Đóng">
-                                    <i class="fa-solid fa-xmark text-sm"></i>
-                                </button>
-                            </div>
-                        </div>
-                        <div id="lookup-status" class="text-xs text-slate-500 flex items-center gap-1.5">
-                            <i class="fa-solid fa-spinner fa-spin"></i><span>Đang tra từ điển...</span>
-                        </div>
-                        <div id="lookup-meaning" class="text-sm text-slate-800 leading-snug font-medium"></div>
-                        <div id="lookup-example" class="hidden text-xs text-slate-600 bg-slate-50 border border-slate-200/80 rounded-lg p-2.5 italic"></div>
-                        <div id="lookup-source" class="text-[10px] text-slate-400"></div>
+                    <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-5 text-slate-800 text-base sm:text-lg leading-relaxed font-medium" id="read-ws-passage">
                     </div>
 
                     <!-- Vietnamese Translation (Hidden by default) -->
@@ -2075,7 +2035,6 @@
         function switchReadingSub(sub) {
             ['list', 'ai', 'workspace'].forEach(v => document.getElementById(`reading-view-${v}`).classList.add('hidden'));
             document.getElementById(`reading-view-${sub}`).classList.remove('hidden');
-            hideReadingLookupPopover();
             document.getElementById('read-grade-filter').classList.toggle('hidden', sub !== 'list');
             setSubTabStyle('.read-sub-btn', `read-sub-${sub}`);
             if (sub === 'list') renderReadingList('all');
@@ -2128,7 +2087,6 @@
             document.getElementById('read-ws-badge').textContent = `Tiếng Anh Lớp ${item.grade}`;
             document.getElementById('read-ws-title').textContent = item.title;
             document.getElementById('read-ws-passage').textContent = item.passage;
-            hideReadingLookupPopover();
             document.getElementById('read-ws-translation').classList.add('hidden');
             document.getElementById('read-trans-btn-text').textContent = "Xem bản dịch tiếng Việt";
             document.getElementById('read-ws-trans-text').textContent = item.translation;
@@ -2289,249 +2247,7 @@
         }
 
         // =========================================================================
-        // 10B. TRA TỪ TỰ ĐỘNG KHI BÔI ĐEN TRONG ĐỌC HIỂU (IPA + LOẠI TỪ + NGHĨA + ÂM THANH)
-        // =========================================================================
-        const lookupCache = new Map();
-        let currentLookupAudioUrl = "";
-        let currentLookupWord = "";
-        let lookupRequestSeq = 0;
-
-        function cleanSelectedWord(raw) {
-            if (!raw) return "";
-            const trimmed = raw.trim();
-            if (!trimmed || trimmed.includes("\n")) return "";
-            const words = trimmed.split(/\s+/);
-            if (words.length > 2) return "";
-            return trimmed.replace(/^[^a-zA-Z'-]+|[^a-zA-Z'-]+$/g, "").toLowerCase();
-        }
-
-        function hideReadingLookupPopover() {
-            const pop = document.getElementById("reading-lookup-popover");
-            if (pop) pop.classList.add("hidden");
-        }
-
-        function positionLookupPopover(rect) {
-            const pop = document.getElementById("reading-lookup-popover");
-            if (!pop || !rect) return;
-            const popW = Math.min(320, window.innerWidth - 24);
-            let left = rect.left + rect.width / 2 - popW / 2;
-            left = Math.max(12, Math.min(left, window.innerWidth - popW - 12));
-
-            let top = rect.bottom + 10;
-            if (top + 190 > window.innerHeight) {
-                top = Math.max(12, rect.top - 185);
-            }
-            pop.style.left = `${left}px`;
-            pop.style.top = `${top}px`;
-        }
-
-        function playLookupPronunciation() {
-            if (!currentLookupWord) return;
-            if (currentLookupAudioUrl) {
-                const audio = new Audio(currentLookupAudioUrl);
-                audio.play().catch(() => speakEnglishWord(currentLookupWord));
-                return;
-            }
-            speakEnglishWord(currentLookupWord);
-        }
-
-        function speakEnglishWord(word) {
-            if (!("speechSynthesis" in window)) return;
-            window.speechSynthesis.cancel();
-            const utter = new SpeechSynthesisUtterance(word);
-            utter.lang = "en-US";
-            utter.rate = 0.95;
-            window.speechSynthesis.speak(utter);
-        }
-
-        async function fetchFreeDictionary(word) {
-            const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`);
-            if (!res.ok) return null;
-            const data = await res.json();
-            const entry = Array.isArray(data) ? data[0] : null;
-            if (!entry) return null;
-
-            let ipa = entry.phonetic || "";
-            let audioUrl = "";
-            for (const p of (entry.phonetics || [])) {
-                if (!ipa && p.text) ipa = p.text;
-                if (!audioUrl && p.audio) audioUrl = p.audio;
-            }
-
-            const firstMeaning = (entry.meanings || [])[0] || {};
-            const pos = firstMeaning.partOfSpeech || "";
-            const firstDef = (firstMeaning.definitions || [])[0] || {};
-            const defEn = firstDef.definition || "";
-            const example = firstDef.example || "";
-
-            if (!pos && !defEn && !ipa) return null;
-            return { word, pos, ipa, audioUrl, defEn, defVi: "", example, source: "Free Dictionary API" };
-        }
-
-        async function translateDefinitionWithGemini(word, fallbackInfo) {
-            const apiKey = getEffectiveApiKey();
-            if (!apiKey) return null;
-
-            const schema = {
-                type: "OBJECT",
-                properties: {
-                    pos: { type: "STRING" },
-                    ipa: { type: "STRING" },
-                    meaningVi: { type: "STRING" },
-                    example: { type: "STRING" }
-                },
-                required: ["pos", "ipa", "meaningVi"]
-            };
-
-            const prompt = fallbackInfo
-                ? `Từ tiếng Anh: "${word}". Loại từ gốc: "${fallbackInfo.pos}". IPA gốc: "${fallbackInfo.ipa}". Nghĩa Anh: "${fallbackInfo.defEn}". Hãy trả về JSON: pos (loại từ tiếng Việt ngắn gọn như danh từ, động từ, tính từ, trạng từ), ipa (phiên âm chuẩn), meaningVi (nghĩa tiếng Việt ngắn gọn, sát ngữ cảnh đọc hiểu lớp 5-6), example (1 câu ví dụ tiếng Anh ngắn).`
-                : `Tra từ tiếng Anh "${word}" cho học sinh lớp 5-6. Trả về JSON: pos (loại từ tiếng Việt ngắn gọn), ipa (phiên âm IPA), meaningVi (nghĩa tiếng Việt ngắn gọn), example (1 câu ví dụ tiếng Anh ngắn).`;
-
-            return await callGeminiJson(
-                "Bạn là từ điển Anh - Việt chính xác, ngắn gọn.",
-                prompt,
-                schema
-            );
-        }
-
-        async function lookupSelectedWord(word, rect) {
-            const seq = ++lookupRequestSeq;
-            currentLookupWord = word;
-            currentLookupAudioUrl = "";
-
-            const pop = document.getElementById("reading-lookup-popover");
-            const wordEl = document.getElementById("lookup-word");
-            const posEl = document.getElementById("lookup-pos");
-            const ipaEl = document.getElementById("lookup-ipa");
-            const statusEl = document.getElementById("lookup-status");
-            const meaningEl = document.getElementById("lookup-meaning");
-            const exampleEl = document.getElementById("lookup-example");
-            const sourceEl = document.getElementById("lookup-source");
-
-            wordEl.textContent = word;
-            posEl.textContent = "...";
-            ipaEl.textContent = "/.../";
-            meaningEl.textContent = "";
-            exampleEl.classList.add("hidden");
-            sourceEl.textContent = "";
-            statusEl.classList.remove("hidden");
-            statusEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Đang tra nghĩa, IPA & loại từ...</span>';
-
-            pop.classList.remove("hidden");
-            positionLookupPopover(rect);
-
-            const posViMap = {
-                noun: "danh từ",
-                verb: "động từ",
-                adjective: "tính từ",
-                adverb: "trạng từ",
-                pronoun: "đại từ",
-                preposition: "giới từ",
-                conjunction: "liên từ",
-                interjection: "thán từ"
-            };
-
-            if (lookupCache.has(word)) {
-                const cached = lookupCache.get(word);
-                currentLookupAudioUrl = cached.audioUrl || "";
-                posEl.textContent = cached.pos || "từ vựng";
-                ipaEl.textContent = cached.ipa || "—";
-                meaningEl.textContent = cached.meaningVi || cached.defEn || "Không tìm thấy nghĩa.";
-                if (cached.example) {
-                    exampleEl.textContent = `"${cached.example}"`;
-                    exampleEl.classList.remove("hidden");
-                }
-                sourceEl.textContent = `Nguồn: ${cached.source} (bộ nhớ tạm)`;
-                statusEl.classList.add("hidden");
-                return;
-            }
-
-            // Kiểm tra nhanh từ vựng có sẵn trong bài đọc hiện tại
-            const localVocab = (activeReadingPassage?.vocab || []).find(v => v.w.toLowerCase() === word);
-
-            let dictData = null;
-            try {
-                dictData = await fetchFreeDictionary(word);
-            } catch (_) {}
-
-            if (seq !== lookupRequestSeq) return;
-
-            let result = {
-                word,
-                pos: dictData?.pos ? (posViMap[dictData.pos.toLowerCase()] || dictData.pos) : "từ vựng",
-                ipa: dictData?.ipa || "",
-                audioUrl: dictData?.audioUrl || "",
-                meaningVi: localVocab?.m || "",
-                defEn: dictData?.defEn || "",
-                example: dictData?.example || "",
-                source: dictData ? "Free Dictionary API" : "Từ điển nội bộ"
-            };
-
-            // Nếu chưa có nghĩa tiếng Việt (hoặc Free Dictionary không có), thử dịch qua Gemini nếu có API key
-            if (!result.meaningVi && getEffectiveApiKey()) {
-                try {
-                    const aiRes = await translateDefinitionWithGemini(word, dictData);
-                    if (seq !== lookupRequestSeq) return;
-                    if (aiRes) {
-                        result.pos = aiRes.pos || result.pos;
-                        result.ipa = aiRes.ipa || result.ipa;
-                        result.meaningVi = aiRes.meaningVi || result.defEn;
-                        result.example = aiRes.example || result.example;
-                        result.source = dictData ? "Dictionary + Gemini" : "Gemini AI";
-                    }
-                } catch (_) {}
-            } else if (!result.meaningVi && result.defEn) {
-                result.meaningVi = result.defEn;
-            }
-
-            if (!result.meaningVi) {
-                result.meaningVi = "Chưa tìm thấy nghĩa tiếng Việt. Hãy cài Gemini API Key để dịch tự động mọi từ.";
-            }
-
-            lookupCache.set(word, result);
-            currentLookupAudioUrl = result.audioUrl || "";
-
-            posEl.textContent = result.pos || "từ vựng";
-            ipaEl.textContent = result.ipa || "—";
-            meaningEl.textContent = result.meaningVi;
-            if (result.example) {
-                exampleEl.textContent = `"${result.example}"`;
-                exampleEl.classList.remove("hidden");
-            }
-            sourceEl.textContent = `Nguồn: ${result.source}`;
-            statusEl.classList.add("hidden");
-        }
-
-        document.addEventListener("mouseup", (e) => {
-            const pop = document.getElementById("reading-lookup-popover");
-            if (pop && pop.contains(e.target)) return;
-
-            const passageEl = document.getElementById("read-ws-passage");
-            const workspaceEl = document.getElementById("reading-view-workspace");
-            if (!passageEl || !workspaceEl || workspaceEl.classList.contains("hidden")) return;
-
-            const selection = window.getSelection();
-            if (!selection || selection.isCollapsed || selection.rangeCount === 0) return;
-
-            const range = selection.getRangeAt(0);
-            if (!passageEl.contains(range.commonAncestorContainer)) return;
-
-            const word = cleanSelectedWord(selection.toString());
-            if (!word) return;
-
-            const rect = range.getBoundingClientRect();
-            lookupSelectedWord(word, rect);
-        });
-
-        document.addEventListener("mousedown", (e) => {
-            const pop = document.getElementById("reading-lookup-popover");
-            if (!pop || pop.classList.contains("hidden")) return;
-            if (!pop.contains(e.target)) {
-                hideReadingLookupPopover();
-            }
-        });
-
- (SENTENCE ORDERING / UNSCRAMBLE)
+        // 11. MODULE 4: SẮP XẾP CÂU ĐÚNG (SENTENCE ORDERING / UNSCRAMBLE)
         // =========================================================================
         let currentOrder = { level: 'all', questions: [], idx: 0, score: 0, bankTiles: [], selectedTiles: [], checked: false };
 
