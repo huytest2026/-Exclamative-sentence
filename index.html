@@ -305,7 +305,7 @@
                             </select>
                         </div>
                     </div>
-                    <div id="ai-excl-error" class="hidden text-xs text-rose-700 bg-rose-50 border border-rose-200 p-3 rounded-xl"></div>
+                    <div id="ai-excl-error" class="hidden text-xs text-rose-700 bg-rose-50 border border-rose-200 p-3 rounded-xl whitespace-pre-line"></div>
                     <button id="ai-excl-btn" onclick="generateAiMcq('excl')" class="px-6 py-3 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-sm shadow-sm transition flex items-center gap-2">
                         <i class="fa-solid fa-wand-magic-sparkles"></i>
                         <span>✨ Tạo 10 câu hỏi với AI</span>
@@ -391,7 +391,7 @@
                             </select>
                         </div>
                     </div>
-                    <div id="ai-tenses-error" class="hidden text-xs text-rose-700 bg-rose-50 border border-rose-200 p-3 rounded-xl"></div>
+                    <div id="ai-tenses-error" class="hidden text-xs text-rose-700 bg-rose-50 border border-rose-200 p-3 rounded-xl whitespace-pre-line"></div>
                     <button id="ai-tenses-btn" onclick="generateAiMcq('tenses')" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition flex items-center gap-2">
                         <i class="fa-solid fa-wand-magic-sparkles"></i>
                         <span>✨ Tạo 10 câu chia thì với AI</span>
@@ -455,7 +455,7 @@
                         </div>
                     </div>
                 </div>
-                <div id="ai-read-error" class="hidden text-xs text-rose-700 bg-rose-50 border border-rose-200 p-3 rounded-xl"></div>
+                <div id="ai-read-error" class="hidden text-xs text-rose-700 bg-rose-50 border border-rose-200 p-3 rounded-xl whitespace-pre-line"></div>
                 <button id="ai-read-btn" onclick="generateAiReading()" class="px-6 py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow-sm transition flex items-center gap-2">
                     <i class="fa-solid fa-wand-magic-sparkles"></i>
                     <span>✨ Tạo bài đọc hiểu & Làm bài ngay</span>
@@ -651,7 +651,7 @@
                         <input type="text" id="ai-order-topic" placeholder="VD: Câu cảm thán, So sánh hơn, Hoạt động cuối tuần, Hỏi đường..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-amber-500 outline-none">
                     </div>
                 </div>
-                <div id="ai-order-error" class="hidden text-xs text-rose-700 bg-rose-50 border border-rose-200 p-3 rounded-xl"></div>
+                <div id="ai-order-error" class="hidden text-xs text-rose-700 bg-rose-50 border border-rose-200 p-3 rounded-xl whitespace-pre-line"></div>
                 <button id="ai-order-btn" onclick="generateAiOrdering()" class="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow-sm transition flex items-center gap-2">
                     <i class="fa-solid fa-wand-magic-sparkles"></i>
                     <span>✨ Tạo 10 câu & Luyện xếp câu ngay</span>
@@ -851,7 +851,7 @@
                         <input type="text" id="ai-exam-topic" placeholder="VD: Học kỳ 1, Trường học, Môi trường..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-rose-500 outline-none">
                     </div>
                 </div>
-                <div id="ai-exam-error" class="hidden text-xs text-rose-700 bg-rose-50 border border-rose-200 p-3 rounded-xl"></div>
+                <div id="ai-exam-error" class="hidden text-xs text-rose-700 bg-rose-50 border border-rose-200 p-3 rounded-xl whitespace-pre-line"></div>
                 <button id="ai-exam-btn" onclick="generateAiExam()" class="px-6 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-sm transition flex items-center gap-2">
                     <i class="fa-solid fa-wand-magic-sparkles"></i>
                     <span>✨ Tạo đề thi & Làm bài ngay</span>
@@ -1472,6 +1472,7 @@
             if (val) {
                 localStorage.setItem(STORAGE_KEYS.API_KEY, val);
             }
+            cachedAvailableModels = null;
             updateApiStatusBadge();
             closeApiKeyModal();
         }
@@ -1479,45 +1480,153 @@
         function clearSavedApiKey() {
             localStorage.removeItem(STORAGE_KEYS.API_KEY);
             document.getElementById('gemini-api-key-input').value = '';
+            cachedAvailableModels = null;
             updateApiStatusBadge();
+        }
+
+        let cachedAvailableModels = null;
+
+        async function getGeminiCandidateModels(apiKey) {
+            const preferred = [
+                "gemini-2.5-flash",
+                "gemini-2.0-flash",
+                "gemini-1.5-flash",
+                "gemini-2.5-pro"
+            ];
+
+            if (Array.isArray(cachedAvailableModels) && cachedAvailableModels.length > 0) {
+                return [...new Set([...preferred.filter(m => cachedAvailableModels.includes(m)), ...cachedAvailableModels])];
+            }
+
+            try {
+                const listUrl = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`;
+                const listRes = await fetch(listUrl);
+                if (listRes.ok) {
+                    const listData = await listRes.json();
+                    const supported = (listData.models || [])
+                        .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
+                        .map(m => m.name.replace(/^models\//, ""));
+
+                    if (supported.length > 0) {
+                        const flashFirst = [
+                            ...supported.filter(n => n.toLowerCase().includes("flash")),
+                            ...supported.filter(n => !n.toLowerCase().includes("flash"))
+                        ];
+                        cachedAvailableModels = [...new Set(flashFirst)];
+                        return [...new Set([...preferred.filter(m => cachedAvailableModels.includes(m)), ...cachedAvailableModels])];
+                    }
+                }
+            } catch (_) {
+                // Bỏ qua nếu ListModels lỗi mạng, dùng danh sách dự phòng bên dưới
+            }
+
+            return preferred;
+        }
+
+        function extractGeminiJsonText(rawText) {
+            const cleaned = rawText
+                .replace(/^```json\s*/i, "")
+                .replace(/^```\s*/i, "")
+                .replace(/\s*```$/i, "")
+                .trim();
+            return JSON.parse(cleaned);
+        }
+
+        function resStatusShouldStop(errMsg) {
+            return errMsg.includes("[HTTP 401]") || errMsg.includes("[HTTP 403]");
         }
 
         async function callGeminiJson(systemPrompt, userPrompt, responseSchema) {
             const apiKey = getEffectiveApiKey();
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
-
-            const payload = {
-                contents: [{ parts: [{ text: userPrompt }] }],
-                systemInstruction: { parts: [{ text: systemPrompt }] },
-                generationConfig: {
-                    responseMimeType: "application/json",
-                    responseSchema: responseSchema
-                }
-            };
-
-            let delay = 1000;
-            for (let attempt = 0; attempt <= 2; attempt++) {
-                const res = await fetch(url, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
-                if (res.ok) {
-                    const data = await res.json();
-                    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-                    if (!text) throw new Error("AI không trả về nội dung.");
-                    return JSON.parse(text);
-                }
-                if (res.status === 400 || res.status === 403) {
-                    throw new Error("API Key chưa được cấu hình hoặc không hợp lệ. Vui lòng bấm nút 'Cài đặt API Key' ở góc trên để nhập khóa Gemini API.");
-                }
-                if (attempt < 2) {
-                    await new Promise(r => setTimeout(r, delay));
-                    delay *= 2;
-                } else {
-                    throw new Error(`Lỗi kết nối AI (Mã lỗi ${res.status}).`);
-                }
+            if (!apiKey) {
+                throw new Error("Chưa cấu hình Gemini API Key. Vui lòng bấm 'Cài đặt API Key' ở góc trên.");
             }
+
+            const candidates = await getGeminiCandidateModels(apiKey);
+            const errors = [];
+
+            for (const model of candidates) {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+                const basePayload = {
+                    contents: [{ parts: [{ text: userPrompt }] }],
+                    systemInstruction: { parts: [{ text: systemPrompt }] }
+                };
+
+                const payloadVariants = responseSchema
+                    ? [
+                        { ...basePayload, generationConfig: { responseMimeType: "application/json", responseSchema } },
+                        { ...basePayload, generationConfig: { responseMimeType: "application/json" } },
+                        basePayload
+                    ]
+                    : [basePayload];
+
+                let modelFailed = false;
+                let lastModelError = "";
+
+                for (let vIdx = 0; vIdx < payloadVariants.length; vIdx++) {
+                    const payload = payloadVariants[vIdx];
+                    let delay = 1000;
+
+                    for (let attempt = 0; attempt <= 1; attempt++) {
+                        const res = await fetch(url, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+
+                        const rawBody = await res.text();
+                        let parsedBody = null;
+                        try { parsedBody = JSON.parse(rawBody); } catch (_) {}
+
+                        if (res.ok) {
+                            const text = parsedBody?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
+                            if (!text) {
+                                lastModelError = `${model}: Phản hồi rỗng từ AI.`;
+                                modelFailed = true;
+                                break;
+                            }
+                            try {
+                                return extractGeminiJsonText(text);
+                            } catch (parseErr) {
+                                lastModelError = `${model}: Không phân tích được JSON (${parseErr.message}).`;
+                                modelFailed = true;
+                                break;
+                            }
+                        }
+
+                        const apiMessage = parsedBody?.error?.message || rawBody.slice(0, 220) || res.statusText;
+                        const statusCode = parsedBody?.error?.code || res.status;
+                        lastModelError = `${model} [HTTP ${statusCode}]: ${apiMessage}`;
+
+                        if (res.status === 401 || res.status === 403) {
+                            throw new Error(`API Key không hợp lệ hoặc bị từ chối quyền (${lastModelError}). Hãy kiểm tra lại nút 'Cài đặt API Key'.`);
+                        }
+
+                        if (res.status === 404) {
+                            modelFailed = true;
+                            break;
+                        }
+
+                        if (res.status === 400 && vIdx < payloadVariants.length - 1) {
+                            break;
+                        }
+
+                        if (attempt < 1 && (res.status === 429 || res.status >= 500)) {
+                            await new Promise(r => setTimeout(r, delay));
+                            delay *= 2;
+                        } else {
+                            modelFailed = true;
+                            break;
+                        }
+                    }
+
+                    if (modelFailed && resStatusShouldStop(lastModelError)) break;
+                }
+
+                if (lastModelError) errors.push(lastModelError);
+            }
+
+            throw new Error(`Lỗi kết nối AI:\n- ${errors.join("\n- ")}`);
         }
 
         // =========================================================================
